@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teneriffa Urlaubsplaner – Basis: Casa Alpha</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Leaflet.markercluster CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Custom Scrollbar for Sidebar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.25), 0 8px 12px -6px rgba(15, 23, 42, 0.12);
+    }
+    .leaflet-popup-content {
+      margin: 0;
+      width: 320px !important;
+      max-width: 85vw;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      top: 10px;
+      right: 10px;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 9999px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      z-index: 20;
+    }
+
+    /* Custom MarkerCluster Styling */
+    .marker-cluster-custom {
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .marker-cluster-custom div {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.35);
+    }
+
+    /* Pulsing animation for Casa Alpha home marker */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .home-pulse {
+      animation: pulse-ring 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Map Picker Crosshair Cursor */
+    .map-picking-cursor {
+      cursor: crosshair !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 z-30 shadow-sm shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl shadow-sm shrink-0">
+        🏝️
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+          Teneriffa Urlaubsplaner – Basis: Casa Alpha
+        </h1>
+        <p class="text-xs text-slate-500">
+          C. Albeniz 3, Puerto de la Cruz · 27.03.–10.04.2027 · <span id="headerPlaceCount">42</span> Orte
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Zoom & Action Buttons -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl gap-1">
+        <button onclick="zoomToHome()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white text-slate-800 shadow-sm hover:bg-amber-50 hover:text-slate-900 transition flex items-center gap-1" title="Auf Casa Alpha zoomen">
+          🏠 <span class="hidden sm:inline">Casa Alpha</span>
+        </button>
+        <button onclick="zoomToAll()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-700 hover:bg-white hover:shadow-sm transition flex items-center gap-1" title="Alle sichtbaren Orte zeigen">
+          🌋 <span class="hidden sm:inline">Alle zeigen</span>
+        </button>
+      </div>
+
+      <button onclick="openAddPlaceModal()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1 shadow-sm">
+        ➕ <span class="hidden sm:inline">Ort hinzufügen</span>
+      </button>
+
+      <button onclick="openInfoModal()" class="px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 shadow-sm">
+        ℹ️ <span class="hidden md:inline">6 bereinigte Einträge</span>
+      </button>
+
+      <button onclick="exportToCSV()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+        📥 <span class="hidden sm:inline">CSV-Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE VIEW SWITCHER -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 shrink-0 z-20">
+    <button id="btnMobileList" onclick="setMobileView('list')" class="flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white transition">
+      📋 Liste & Filter (<span id="mobileCount">42</span>)
+    </button>
+    <button id="btnMobileMap" onclick="setMobileView('map')" class="flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 transition">
+      🗺️ Interaktive Karte
+    </button>
+  </div>
+
+  <!-- MAP PICKER BANNER (shown when picking coordinates on map) -->
+  <div id="mapPickerBanner" class="hidden bg-emerald-600 text-white px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 z-30 shadow-md shrink-0">
+    <div class="flex items-center gap-2">
+      <span>🎯</span>
+      <span>Klicke jetzt auf die gewünschte Stelle auf der Karte, um die Koordinaten für deinen neuen Ort zu übernehmen.</span>
+    </div>
+    <button onclick="cancelMapPick()" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold text-xs shrink-0 transition">
+      Abbrechen
+    </button>
+  </div>
+
+  <!-- MAIN SPLIT-SCREEN CONTENT -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR: FILTERS & LIST -->
+    <aside id="sidebarPanel" class="w-full lg:w-[450px] xl:w-[490px] bg-white border-r border-slate-200 flex flex-col h-full z-10 shrink-0">
+
+      <!-- Filter Area -->
+      <div class="p-3.5 border-b border-slate-200 space-y-2.5 bg-slate-50/80 shrink-0">
+        <!-- Search Input -->
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Suche nach Name, Küche, Region oder Tipp..."
+            class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-400 transition"
+          />
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1">
+            ✕
+          </button>
+        </div>
+
+        <!-- Dropdowns: Region, Thema/Tag, Sortierung -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="regionSelect" class="text-xs font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="all">🌍 Alle Regionen</option>
+            <!-- Dynamically populated -->
+          </select>
+
+          <select id="themeSelect" class="text-xs font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="all">📅 Alle Themen/Tage</option>
+            <option value="Noch offen">Noch offen</option>
+            <option value="Rund ums Haus">🏠 Rund ums Haus</option>
+            <option value="Anaga-Tag">⛰️ Anaga-Tag</option>
+            <option value="Nordwesten / Icod">🐉 Nordwesten / Icod</option>
+            <option value="Strand-Tag">🏖️ Strand-Tag</option>
+            <option value="Santa Cruz & Markt">🛍️ Santa Cruz & Markt</option>
+            <option value="Abendessen">🍽️ Abendessen</option>
+          </select>
+
+          <select id="sortSelect" class="text-xs font-medium bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900/20">
+            <option value="distance">📏 Entfernung</option>
+            <option value="rating">⭐ Bewertung</option>
+            <option value="name">🔤 Name (A–Z)</option>
+          </select>
+        </div>
+
+        <!-- Quick Filter Toggles -->
+        <div class="flex flex-wrap gap-1.5">
+          <button id="toggleTip" onclick="toggleQuickFilter('tip')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            💬 Gastgeber-Tipp
+          </button>
+          <button id="toggleWalk" onclick="toggleQuickFilter('walk')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            🚶 Fußläufig
+          </button>
+          <button id="toggleFav" onclick="toggleQuickFilter('fav')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            ❤️ Favoriten
+          </button>
+          <button id="toggleMustDo" onclick="toggleQuickFilter('mustdo')" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            ⭐ Must-Do
+          </button>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="categoryFilters" class="flex flex-wrap gap-1.5 pt-0.5">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Results Counter & Reset -->
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-0.5">
+          <span id="resultsCount" class="font-medium text-slate-700">42 von 42 Orten angezeigt</span>
+          <button onclick="resetAllFilters()" class="text-slate-500 hover:text-slate-900 underline">
+            Filter zurücksetzen
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Places List -->
+      <div id="placesList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3 bg-slate-50/40">
+        <!-- Dynamically populated -->
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: INTERACTIVE LEAFLET MAP -->
+    <section id="mapPanel" class="hidden lg:block flex-1 h-full relative bg-slate-200">
+      <div id="map" class="w-full h-full z-0"></div>
+
+      <!-- Floating Map Legend (Desktop) -->
+      <div class="hidden xl:flex flex-col gap-1.5 absolute bottom-5 right-5 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 rounded-2xl p-3 shadow-lg text-xs">
+        <div class="font-semibold text-slate-800 mb-0.5">Legende</div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-slate-900 border-2 border-amber-400 inline-block"></span>
+          <span class="font-medium text-slate-800">Casa Alpha (Basis)</span>
+        </div>
+        <div id="mapLegendItems" class="space-y-1 mt-0.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1200] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    Gespeichert
+  </div>
+
+  <!-- MODAL: + ORT HINZUFÜGEN -->
+  <div id="addPlaceModal" class="fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          ➕ Eigenen Ort hinzufügen
+        </h2>
+        <button onclick="closeAddPlaceModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="addPlaceForm" onsubmit="submitNewPlace(event)" class="p-5 space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Name des Ortes *</label>
+          <input id="newPlaceName" type="text" required placeholder="z. B. Loro Parque oder Café am Strand"
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategorie</label>
+            <select id="newPlaceCategory" class="w-full px-2.5 py-2 text-xs font-medium border border-slate-200 rounded-xl bg-white">
+              <option value="beach">🏖️ Strände & Beach-Bars</option>
+              <option value="restaurant">🍽️ Restaurants</option>
+              <option value="cafe">🍦 Eis</option>
+              <option value="nature">🌿 Ausflüge & Natur</option>
+              <option value="shopping">🛒 Einkaufen / Parken / Sport</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Region</label>
+            <input id="newPlaceRegion" type="text" value="Puerto de la Cruz" placeholder="z. B. Puerto de la Cruz"
+              class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Position (Koordinaten) *</label>
+            <button type="button" onclick="startMapPick()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg transition">
+              🎯 Auf Karte wählen
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="newPlaceLat" type="number" step="any" required placeholder="Breitengrad (z. B. 28.412)"
+              class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+            <input id="newPlaceLng" type="number" step="any" required placeholder="Längengrad (z. B. -16.545)"
+              class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+          </div>
+          <p class="text-[11px] text-slate-500">Tipp: Klicke auf „Auf Karte wählen“, um den Pin direkt auf der Karte zu setzen.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notiz / Beschreibung</label>
+          <textarea id="newPlaceNote" rows="2" placeholder="z. B. Empfehlung von Freunden, Parkplatz-Info..."
+            class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddPlaceModal()" class="px-4 py-2 text-xs font-medium rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+            Abbrechen
+          </button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm">
+            Ort speichern
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INFO BEREINIGTE EINTRÄGE -->
+  <div id="infoModal" class="fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          ℹ️ 6 bereinigte Einträge aus der Gastgeber-Liste
+        </h2>
+        <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700 max-h-[75vh] overflow-y-auto custom-scroll">
+        <p class="text-xs text-slate-500">
+          Die ursprüngliche Liste umfasste 48 Einträge. Für eine saubere Urlaubsplanung wurden <strong>42 aktive Orte</strong> übernommen und folgende 6 Einträge bereinigt:
+        </p>
+
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 space-y-1">
+          <div class="font-semibold text-rose-900 text-xs uppercase tracking-wide">❌ Entfernt (Falscher Standort)</div>
+          <p class="text-xs text-rose-800">
+            <strong>Café wunderbar</strong> – liegt nicht auf Teneriffa und wurde komplett entfernt.
+          </p>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-semibold text-amber-900 text-xs uppercase tracking-wide">🔁 Dubletten & Allgemeine Pins</div>
+          <ul class="list-disc list-inside text-xs text-amber-800 space-y-1">
+            <li><strong>Anaga-Gebirge</strong> (Dublette zu <em>Anaga Rural Park</em>)</li>
+            <li><strong>Puerto de la Cruz</strong> (allgemeiner Orts-Pin)</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-100 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-semibold text-slate-800 text-xs uppercase tracking-wide">🚫 Dauerhaft geschlossen / Entfernt</div>
+          <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
+            <li><strong>Fabrica de pan y croissant</strong> (dauerhaft geschlossen)</li>
+            <li><strong>El Bistro de Antonio Aguiar</strong> (dauerhaft geschlossen)</li>
+            <li><strong>Plaza del Charco</strong> (alter Karten-Pin nicht mehr vorhanden)</li>
+          </ul>
+        </div>
+
+        <div class="text-xs text-slate-500 pt-1">
+          💡 Eure <strong>Favoriten (❤️)</strong>, <strong>Status-Tags</strong>, <strong>Themen-/Tages-Zuordnungen</strong>, <strong>Notizen</strong> und <strong>eigenen Orte</strong> werden automatisch lokal im Browser gespeichert.
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeInfoModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">
+          Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. KONFIGURATION & DATENBASIS
+    // =========================================================================
+
+    const HOME_BASE = {
+      name: "Casa Alpha (Unser Ferienhaus)",
+      address: "Calle Albéniz 3, 38400 Puerto de la Cruz, Santa Cruz de Tenerife, Spanien",
+      routeOrigin: "Calle Albéniz 3, 38400 Puerto de la Cruz",
+      lat: 28.4117,
+      lng: -16.5350
+    };
+
+    const CATEGORIES = {
+      beach: {
+        id: "beach",
+        label: "Strände & Beach-Bars",
+        short: "Strände & Bars",
+        icon: "🏖️",
+        color: "#06b6d4", // Cyan
+        bgLight: "bg-cyan-50",
+        textDark: "text-cyan-800",
+        border: "border-cyan-200"
+      },
+      restaurant: {
+        id: "restaurant",
+        label: "Restaurants",
+        short: "Restaurants",
+        icon: "🍽️",
+        color: "#ea580c", // Orange/Red
+        bgLight: "bg-orange-50",
+        textDark: "text-orange-800",
+        border: "border-orange-200"
+      },
+      cafe: {
+        id: "cafe",
+        label: "Eis",
+        short: "Eis",
+        icon: "🍦",
+        color: "#db2777", // Pink
+        bgLight: "bg-pink-50",
+        textDark: "text-pink-800",
+        border: "border-pink-200"
+      },
+      nature: {
+        id: "nature",
+        label: "Ausflüge & Natur",
+        short: "Ausflüge & Natur",
+        icon: "🌿",
+        color: "#16a34a", // Green
+        bgLight: "bg-green-50",
+        textDark: "text-green-800",
+        border: "border-green-200"
+      },
+      shopping: {
+        id: "shopping",
+        label: "Einkaufen / Parken / Sport",
+        short: "Einkaufen & Sport",
+        icon: "🛒",
+        color: "#4f46e5", // Indigo
+        bgLight: "bg-indigo-50",
+        textDark: "text-indigo-800",
+        border: "border-indigo-200"
+      }
+    };
+
+    const STATUS_OPTIONS = [
+      { value: "Offen", label: "Offen", classes: "bg-slate-100 text-slate-600 border-slate-200" },
+      { value: "Must-Do", label: "⭐ Must-Do", classes: "bg-amber-100 text-amber-900 border-amber-300" },
+      { value: "Vielleicht", label: "🤔 Vielleicht", classes: "bg-sky-100 text-sky-800 border-sky-200" },
+      { value: "Besucht", label: "✅ Besucht", classes: "bg-emerald-100 text-emerald-800 border-emerald-300" }
+    ];
+
+    const THEME_OPTIONS = [
+      "Noch offen",
+      "Rund ums Haus",
+      "Anaga-Tag",
+      "Nordwesten / Icod",
+      "Strand-Tag",
+      "Santa Cruz & Markt",
+      "Abendessen"
+    ];
+
+    // Alle 42 bereinigten Orte mit exakten Koordinaten & Gastgeber-Kommentaren
+    const BASE_PLACES = [
+      // STRÄNDE & BEACH-BARS
+      { id: 1, name: "Beach Bollullo", lat: 28.4184, lng: -16.5194, category: "beach", region: "La Orotava / Küste", rating: 4.5, reviews: 3686, price: "", type: "Strand", walkable: false, tip: "Netter Strand, mit schmaler Straße zu Hin- und Wegkommen. Man sollte halbwegs 'fit' sein, da man einige Treppen runterlaufen muss. Parkplatz kostet 5 Euro pro Tag. Die Bar unten am Strand 'Chiringuito' (ebenfalls hier auf der Liste) ist eine ganz klare Empfehlung. Unfassbar leckeres Essen!" },
+      { id: 2, name: "Bollullo Chiringuito", lat: 28.4181, lng: -16.5190, category: "beach", region: "La Orotava / Küste", rating: 4.4, reviews: 986, price: "10–20 €", type: "Strandbar", walkable: false, tip: "Unser persönlicher Lieblingsstrand. Schwarzer Sandstrand. Man muß oben beim Restaurant parken. Kostenpunkt für das Parken: 5 Euro. Dann muß man noch ca. 10-15 Minuten zu Fuß zum Strand hinunter laufen. Weg und Treppen. Aber das Beste ist ganz klar diese Strandbar. Unfassbar leckeres Essen, dass man in einer Strandbar so nicht erwarten würde. Eine ganz klare Empfehlung unten am Strand zum Mittag dort einzukehren. Achtung: Wir reden von der Bar unten direkt am Strand, nicht vom Restaurant oben beim Parkplatz!" },
+      { id: 3, name: "Playa del Socorro", lat: 28.3947, lng: -16.6033, category: "beach", region: "Los Realejos", rating: 4.5, reviews: 1943, price: "", type: "Strand / Surfspot", walkable: false, tip: "Guter Strand. Auch gut zum Surfen. Zum Baden meist zu 'wellig' mit stärkerer Strömung." },
+      { id: 4, name: "Playa de Las Teresitas", lat: 28.5085, lng: -16.1856, category: "beach", region: "Santa Cruz / Nordosten", rating: 4.6, reviews: 12844, price: "", type: "Strand", walkable: false, tip: "Einziger weißer Sandstrand der Insel. Viele Parkplätze vorhanden. Immer ruhiges Wasser zum Baden, da große Wellenbrecher vorhanden sind." },
+      { id: 5, name: "Playa de Martiánez", lat: 28.4180, lng: -16.5404, category: "beach", region: "Puerto de la Cruz", rating: 4.2, reviews: 975, price: "", type: "Strand / Surfspot", walkable: false, tip: "Guter Surfspot. Kein Strand im klassischen Sinne. Aber der Beginn der Promenade und ein guter Aufenthaltsqualität." },
+      { id: 6, name: "Playa del Castillo", lat: 28.4119, lng: -16.5579, category: "beach", region: "Puerto de la Cruz", rating: 4.2, reviews: 3637, price: "", type: "Strand", walkable: false, tip: "" },
+
+      // RESTAURANTS
+      { id: 7, name: "El Taller de Seve Diaz", lat: 28.4145, lng: -16.5484, category: "restaurant", region: "Puerto de la Cruz", rating: 4.9, reviews: 1140, price: "> 100 €", type: "Gehobene Küche", walkable: false, tip: "Tipp: Frühzeitig und unbedingt reservieren" },
+      { id: 8, name: "Black Sea", lat: 28.4125, lng: -16.5350, category: "restaurant", region: "Rund ums Haus", rating: 4.7, reviews: 1949, price: "20–30 €", type: "Bulgarisch", walkable: true, tip: "Fußläufig erreichbar. Nebenan ist die Pizzeria 'Europa' (ebenfalls auf dieser Liste)" },
+      { id: 9, name: "Pizzeria Europa", lat: 28.4126, lng: -16.5352, category: "restaurant", region: "Rund ums Haus", rating: 4.0, reviews: 929, price: "10–20 €", type: "Pizza", walkable: true, tip: "Gute Pizza um die Ecke. Fußläufig erreichbar." },
+      { id: 10, name: "Zicatela Restaurant & Cocktail Bar", lat: 28.4150, lng: -16.5490, category: "restaurant", region: "Puerto de la Cruz", rating: 4.7, reviews: 1709, price: "30–40 €", type: "Fusionsküche", walkable: false, tip: "" },
+      { id: 11, name: "Del Mar Fish Bar - Restaurante Bar", lat: 28.4155, lng: -16.5495, category: "restaurant", region: "Puerto de la Cruz", rating: 4.8, reviews: 603, price: "20–30 €", type: "Fisch & Meeresfrüchte", walkable: false, tip: "" },
+      { id: 12, name: "My Protein Chef", lat: 28.4139, lng: -16.5476, category: "restaurant", region: "Puerto de la Cruz", rating: 4.9, reviews: 1027, price: "10–20 €", type: "Naturkost", walkable: false, tip: "" },
+      { id: 13, name: "El rincón de Diego", lat: 28.4143, lng: -16.5488, category: "restaurant", region: "Puerto de la Cruz", rating: 4.5, reviews: 382, price: "20–40 €", type: "Mediterran", walkable: false, tip: "" },
+      { id: 14, name: "Da Arianna Restaurante, Pizzería & Grill", lat: 28.4161, lng: -16.5471, category: "restaurant", region: "Puerto de la Cruz", rating: 4.2, reviews: 3874, price: "10–20 €", type: "Italienisch", walkable: false, tip: "" },
+      { id: 15, name: "La Bodeguita de Enfrente", lat: 28.4146, lng: -16.5504, category: "restaurant", region: "Puerto de la Cruz", rating: 4.5, reviews: 665, price: "30–40 €", type: "Tapas", walkable: false, tip: "" },
+      { id: 16, name: "Restaurante Cafetería Mirador San Pedro", lat: 28.3958, lng: -16.5919, category: "restaurant", region: "Los Realejos", rating: 4.4, reviews: 3613, price: "20–30 €", type: "Restaurant", walkable: false, tip: "" },
+      { id: 17, name: "Restaurante Tropical", lat: 28.4157, lng: -16.5483, category: "restaurant", region: "Puerto de la Cruz", rating: 4.4, reviews: 1080, price: "20–30 €", type: "Mediterran", walkable: false, tip: "" },
+      { id: 18, name: "Minigolf Club", lat: 28.4119, lng: -16.5364, category: "restaurant", region: "Rund ums Haus", rating: 4.3, reviews: 3347, price: "10–20 €", type: "Restaurant", walkable: true, tip: "" },
+      { id: 19, name: "Tito's Tenerife", lat: 28.4071, lng: -16.5414, category: "restaurant", region: "Puerto de la Cruz", rating: 4.4, reviews: 4379, price: "20–40 €", type: "Grillrestaurant", walkable: false, tip: "" },
+      { id: 20, name: "Mesón Los Gemelos", lat: 28.4153, lng: -16.5497, category: "restaurant", region: "Puerto de la Cruz", rating: 4.4, reviews: 6769, price: "20–30 €", type: "Spanisch", walkable: false, tip: "" },
+      { id: 21, name: "The Fisherman", lat: 28.4164, lng: -16.5482, category: "restaurant", region: "Puerto de la Cruz", rating: 4.4, reviews: 2421, price: "20–30 €", type: "Fisch & Meeresfrüchte", walkable: false, tip: "" },
+      { id: 22, name: "Don Camilo", lat: 28.4149, lng: -16.5480, category: "restaurant", region: "Puerto de la Cruz", rating: 4.0, reviews: 3169, price: "10–20 €", type: "Italienisch", walkable: false, tip: "" },
+
+      // EIS
+      { id: 23, name: "Menester", lat: 28.4154, lng: -16.5489, category: "cafe", region: "Puerto de la Cruz", rating: 4.9, reviews: 500, price: "", type: "Eis", walkable: false, tip: "Das vermutlich beste Eis auf der Insel, wenn nicht sogar der ganzen Welt" },
+      { id: 24, name: "Alfredo’s Gelatos", lat: 28.4162, lng: -16.5468, category: "cafe", region: "Puerto de la Cruz", rating: 3.8, reviews: 159, price: "", type: "Eis", walkable: false, tip: "" },
+      { id: 25, name: "Heladería Artesanal Aroma Canela - San Telmo", lat: 28.4176, lng: -16.5453, category: "cafe", region: "Puerto de la Cruz", rating: 4.2, reviews: 224, price: "", type: "Eis", walkable: false, tip: "" },
+
+      // AUSFLÜGE, NATUR & MÄRKTE
+      { id: 26, name: "Botanischer Garten", lat: 28.4114, lng: -16.5356, category: "nature", region: "Rund ums Haus", rating: 4.6, reviews: 23800, price: "", type: "Garten", walkable: true, tip: "Fußläufig erreichbar. Sollte man sich anschauen gehen. Kostet nur ein paar wenige Euros." },
+      { id: 27, name: "Mirador San Pedro", lat: 28.3959, lng: -16.5918, category: "nature", region: "Los Realejos", rating: 4.8, reviews: 156, price: "", type: "Aussichtsplattform", walkable: false, tip: "" },
+      { id: 28, name: "Drago Milenario", lat: 28.3666, lng: -16.7222, category: "nature", region: "Icod de los Vinos / Nordwesten", rating: 4.4, reviews: 34236, price: "", type: "Botanischer Garten", walkable: false, tip: "" },
+      { id: 29, name: "Anaga Rural Park", lat: 28.5355, lng: -16.2577, category: "nature", region: "Anaga-Gebirge", rating: 4.8, reviews: 15620, price: "", type: "Landschaftsschutzgebiet", walkable: false, tip: "" },
+      { id: 30, name: "Mirador Cruz del Carmen", lat: 28.5313, lng: -16.2804, category: "nature", region: "Anaga-Gebirge", rating: 4.6, reviews: 8490, price: "", type: "Aussichtspunkt", walkable: false, tip: "" },
+      { id: 31, name: "Reserva Natural Integral del Pijaral", lat: 28.5542, lng: -16.1972, category: "nature", region: "Anaga-Gebirge", rating: 4.9, reviews: 17, price: "", type: "Landschaftsschutzgebiet", walkable: false, tip: "", noteInfo: "Hinweis: Für den Besuch ist vorab eine kostenlose Online-Genehmigung der Inselverwaltung nötig." },
+      { id: 32, name: "Mirador Punta Del Hidalgo", lat: 28.5754, lng: -16.3292, category: "nature", region: "Anaga-Gebirge", rating: 4.6, reviews: 981, price: "", type: "Aussichtsplattform", walkable: false, tip: "" },
+      { id: 33, name: "Mercado de Nuestra Señora de África", lat: 28.4631, lng: -16.2516, category: "nature", region: "Santa Cruz / Nordosten", rating: 4.6, reviews: 17609, price: "", type: "Markt", walkable: false, tip: "" },
+      { id: 34, name: "Mercadillo del Agricultor de Tacoronte", lat: 28.4847, lng: -16.4126, category: "nature", region: "Tacoronte", rating: 4.4, reviews: 2270, price: "", type: "Bauernmarkt", walkable: false, tip: "" },
+
+      // EINKAUFEN, PARKEN & SPORT
+      { id: 35, name: "Explanada del Muelle", lat: 28.4167, lng: -16.5515, category: "shopping", region: "Puerto de la Cruz", rating: 4.3, reviews: 827, price: "", type: "Öffentlicher Parkplatz", walkable: false, tip: "Der beste (kostenfreie) Parkplatz um Puerto de la Cruz unsicher zu machen und man keine Lust hat vom Ferienhaus zu Fuß in den Ort zu laufen, denn der Hinweg ist nonstop bergab und der Rückweg folglich nur bergauf. Gehzeit ca. 25-30 Minuten (bergab) ;)" },
+      { id: 36, name: "Alcampo", lat: 28.3976, lng: -16.5162, category: "shopping", region: "La Orotava", rating: 4.2, reviews: 2271, price: "", type: "Supermarkt", walkable: false, tip: "Klare Empfehlung für einen Großeinkauf. Hier bekommt man wirklich ALLES. Mit dem Auto ca. 10 Minuten. Ist im Einkaufszentrum 'Centro Comercial La Villa'." },
+      { id: 37, name: "Centro Comercial La Villa 2", lat: 28.3979, lng: -16.5171, category: "shopping", region: "La Orotava", rating: 4.4, reviews: 15284, price: "", type: "Einkaufszentrum", walkable: false, tip: "Großes Einkaufszentrum mit div. Geschäften. Ca. 10 Autominuten entfernt." },
+      { id: 38, name: "Mercadona", lat: 28.4112, lng: -16.5332, category: "shopping", region: "Rund ums Haus", rating: 4.3, reviews: 1677, price: "", type: "Supermarkt", walkable: true, tip: "Fußläufig erreichbar. Sortiment ok." },
+      { id: 39, name: "Tu Trébol Supermarket", lat: 28.4118, lng: -16.5345, category: "shopping", region: "Rund ums Haus", rating: 4.1, reviews: 1306, price: "", type: "Supermarkt", walkable: true, tip: "Fußläufig erreichbar. Das Sortiment ist ok." },
+      { id: 40, name: "HiperDino Piedra Redonda", lat: 28.4041, lng: -16.5446, category: "shopping", region: "Puerto de la Cruz", rating: 4.4, reviews: 3339, price: "", type: "Supermarkt", walkable: false, tip: "Großer Supermarkt ca. 8 Autominuten entfernt. Umfangreiches Sortiment." },
+      { id: 41, name: "Kraftwerk La Orotava", lat: 28.3952, lng: -16.5249, category: "shopping", region: "La Orotava", rating: 4.0, reviews: 405, price: "", type: "Fitnessstudio", walkable: false, tip: "" },
+      { id: 42, name: "Fanfi Surf & Skate Shop", lat: 28.3958, lng: -16.5260, category: "shopping", region: "La Orotava", rating: 3.1, reviews: 53, price: "", type: "Surfshop", walkable: false, tip: "Ganz ok'er kleiner Surfshop. Hat ab und zu ganz gute Angebote. Auf alle Fälle die Öffnungszeiten checken, bevor man hinfährt. Machen Siesta, dies das... Von Caps über Klamotten bis hin zu Surfskates und Surfboards haben die alles im Sortiment. Meist kann man direkt vor der Tür einen Parkplatz finden." }
+    ];
+
+    // =========================================================================
+    // 2. HILFSFUNKTIONEN & LOCALSTORAGE
+    // =========================================================================
+
+    function haversineDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatDistance(km) {
+      if (km < 1) return `${Math.round(km * 1000)} m`;
+      return `${km.toFixed(1).replace('.', ',')} km`;
+    }
+
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString('de-DE');
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const STORAGE_KEY_USER = "teneriffa_casa_alpha_state_v2";
+    const STORAGE_KEY_CUSTOM = "teneriffa_casa_alpha_custom_places_v2";
+
+    let userState = {};
+    let customPlaces = [];
+    let allPlaces = [];
+
+    function loadStorage() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY_USER);
+        if (s) userState = JSON.parse(s);
+        const c = localStorage.getItem(STORAGE_KEY_CUSTOM);
+        if (c) customPlaces = JSON.parse(c);
+      } catch (e) {
+        console.warn("Storage Ladefehler:", e);
+      }
+      rebuildAllPlaces();
+    }
+
+    function saveUserState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(userState));
+      } catch (e) {
+        console.warn("Storage Speicherfehler:", e);
+      }
+    }
+
+    function saveCustomPlaces() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customPlaces));
+      } catch (e) {
+        console.warn("Custom Places Speicherfehler:", e);
+      }
+    }
+
+    function rebuildAllPlaces() {
+      allPlaces = [...BASE_PLACES, ...customPlaces].map(p => ({
+        ...p,
+        distance: haversineDistance(HOME_BASE.lat, HOME_BASE.lng, p.lat, p.lng)
+      }));
+      const countEl = document.getElementById('headerPlaceCount');
+      if (countEl) countEl.textContent = allPlaces.length;
+    }
+
+    function getPlaceUserData(id) {
+      if (!userState[id]) {
+        userState[id] = { fav: false, status: "Offen", theme: "Noch offen", note: "" };
+      }
+      if (!userState[id].theme) userState[id].theme = "Noch offen";
+      return userState[id];
+    }
+
+    // =========================================================================
+    // 3. APP-ZUSTAND & FILTER
+    // =========================================================================
+
+    const filters = {
+      search: "",
+      region: "all",
+      theme: "all",
+      sort: "distance",
+      category: "all", // "all" oder spezifische Kategorie-ID
+      onlyTip: false,
+      onlyWalk: false,
+      onlyFav: false,
+      onlyMustDo: false
+    };
+
+    let map;
+    let clusterGroup;
+    let markersMap = {};
+    let activePlaceId = null;
+    let isPickingOnMap = false;
+
+    // =========================================================================
+    // 4. KARTE INITIALISIEREN (3 API-KEY-FREIE LAYER + MARKERCLUSTER)
+    // =========================================================================
+
+    function initMap() {
+      // 3 kostenlose, API-Key-freie Karten-Layer
+      const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19
+      });
+
+      const esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        maxZoom: 19
+      });
+
+      const topoLayer = L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png', {
+        attribution: 'Map data: &copy; OpenStreetMap, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a>',
+        maxZoom: 17
+      });
+
+      map = L.map('map', {
+        center: [HOME_BASE.lat, HOME_BASE.lng],
+        zoom: 14,
+        layers: [osmLayer], // OpenStreetMap als Default
+        zoomControl: false
+      });
+
+      // Zoom-Buttons oben links, Layer-Umschalter gut sichtbar oben rechts
+      L.control.zoom({ position: 'topleft' }).addTo(map);
+      L.control.layers(
+        {
+          "🗺️ OpenStreetMap (Standard)": osmLayer,
+          "🛰️ Satellit (Esri)": esriSatLayer,
+          "⛰️ Topografie / Wandern": topoLayer
+        },
+        null,
+        { position: 'topright', collapsed: false }
+      ).addTo(map);
+
+      // Marker-Cluster-Gruppe (verhindert überlappende Pins)
+      clusterGroup = L.markerClusterGroup({
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true,
+        maxClusterRadius: 42,
+        iconCreateFunction: function (cluster) {
+          const count = cluster.getChildCount();
+          return L.divIcon({
+            html: `<div>${count}</div>`,
+            className: 'marker-cluster-custom',
+            iconSize: L.point(40, 40)
+          });
+        }
+      });
+      map.addLayer(clusterGroup);
+
+      // Casa Alpha – IMMER separat und sichtbar (nicht im Cluster!)
+      const homeIcon = L.divIcon({
+        className: 'custom-home-icon',
+        html: `
+          <div class="relative flex items-center justify-center w-12 h-12">
+            <span class="home-pulse absolute w-12 h-12 rounded-full bg-amber-400/60"></span>
+            <div class="relative w-10 h-10 rounded-full bg-slate-900 border-[3px] border-amber-400 shadow-xl flex items-center justify-center text-lg z-10">
+              🏠
+            </div>
+          </div>
+        `,
+        iconSize: [48, 48],
+        iconAnchor: [24, 24],
+        popupAnchor: [0, -24]
+      });
+
+      const homePopup = `
+        <div class="p-4 bg-slate-900 text-white">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-lg">🏠</span>
+            <h3 class="font-bold text-sm text-amber-400">${HOME_BASE.name}</h3>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-3">${HOME_BASE.address}</p>
+          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(HOME_BASE.address)}" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-400 text-slate-900 px-3 py-1.5 rounded-lg hover:bg-amber-300 transition">
+            📍 In Google Maps öffnen
+          </a>
+        </div>
+      `;
+
+      L.marker([HOME_BASE.lat, HOME_BASE.lng], { icon: homeIcon, zIndexOffset: 2000 })
+        .addTo(map)
+        .bindPopup(homePopup);
+
+      // Klick-Handler für "Auf Karte wählen" (Eigene Orte)
+      map.on('click', (e) => {
+        if (!isPickingOnMap) return;
+        const { lat, lng } = e.latlng;
+        document.getElementById('newPlaceLat').value = lat.toFixed(5);
+        document.getElementById('newPlaceLng').value = lng.toFixed(5);
+        finishMapPick();
+        showToast("📍 Koordinaten von der Karte übernommen");
+      });
+
+      rebuildMarkers();
+    }
+
+    function rebuildMarkers() {
+      markersMap = {};
+      allPlaces.forEach(place => {
+        const cat = CATEGORIES[place.category] || CATEGORIES.nature;
+        const markerIcon = L.divIcon({
+          className: 'custom-place-icon',
+          html: `
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-md border-2 border-white transition-transform hover:scale-110"
+                 style="background-color: ${cat.color};">
+              ${cat.icon}
+            </div>
+          `,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          popupAnchor: [0, -16]
+        });
+
+        const marker = L.marker([place.lat, place.lng], { icon: markerIcon });
+        marker.bindPopup(() => buildPopupHTML(place));
+        marker.on('click', () => {
+          highlightListCard(place.id);
+        });
+        markersMap[place.id] = marker;
+      });
+    }
+
+    function getGoogleMapsUrls(place) {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' Tenerife')}`;
+      const routeUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(HOME_BASE.routeOrigin)}&destination=${place.lat},${place.lng}`;
+      return { mapsUrl, routeUrl };
+    }
+
+    function buildPopupHTML(place) {
+      const cat = CATEGORIES[place.category] || CATEGORIES.nature;
+      const uData = getPlaceUserData(place.id);
+      const { mapsUrl, routeUrl } = getGoogleMapsUrls(place);
+
+      return `
+        <div class="bg-white text-slate-800">
+          <div class="px-4 py-3 border-b border-slate-100" style="border-top: 4px solid ${cat.color};">
+            <div class="flex items-center justify-between gap-2 pr-6">
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${cat.bgLight} ${cat.textDark}">
+                ${cat.icon} ${cat.short}
+              </span>
+              <span class="text-[11px] font-semibold text-slate-600">📏 ${formatDistance(place.distance)}</span>
+            </div>
+            <h3 class="font-bold text-sm text-slate-900 mt-1.5 leading-snug">${escapeHTML(place.name)}</h3>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-1">
+              ${place.rating ? `<span class="font-semibold text-amber-600">★ ${place.rating.toFixed(1).replace('.', ',')}</span>` : ''}
+              ${place.reviews ? `<span>(${formatNumber(place.reviews)})</span>` : ''}
+              <span>· ${escapeHTML(place.type || 'Eigener Ort')}</span>
+              ${place.price ? `<span>· <strong class="text-slate-700">${escapeHTML(place.price)}</strong></span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">📍 ${escapeHTML(place.region)}</div>
+          </div>
+
+          <div class="p-3.5 space-y-2.5 max-h-[260px] overflow-y-auto custom-scroll">
+            ${place.tip ? `
+              <div class="bg-amber-50 border-l-4 border-amber-400 p-2.5 rounded-r-lg text-xs text-slate-700 leading-relaxed">
+                <span class="font-semibold text-amber-900 block mb-0.5">💬 Gastgeber-Tipp:</span>
+                „${escapeHTML(place.tip)}“
+              </div>
+            ` : ''}
+
+            ${place.noteInfo ? `
+              <div class="bg-sky-50 border border-sky-200 p-2 rounded-lg text-xs text-sky-900">
+                ℹ️ ${escapeHTML(place.noteInfo)}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">Status: <strong>${escapeHTML(uData.status)}</strong></span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">📅 ${escapeHTML(uData.theme)}</span>
+              ${uData.fav ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">❤️ Favorit</span>` : ''}
+            </div>
+
+            ${uData.note ? `
+              <div class="bg-slate-100 p-2 rounded-lg text-xs text-slate-700">
+                <span class="font-semibold">📝 Notiz:</span> ${escapeHTML(uData.note)}
+              </div>
+            ` : ''}
+
+            <div class="flex items-center gap-2 pt-1">
+              <a href="${routeUrl}" target="_blank" rel="noopener"
+                 class="flex-1 text-center text-xs font-semibold py-1.5 px-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+                🚗 Route ab Casa Alpha
+              </a>
+              <a href="${mapsUrl}" target="_blank" rel="noopener"
+                 class="text-center text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition" title="In Google Maps öffnen">
+                🗺️ Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. FILTERLOGIK & RENDERING
+    // =========================================================================
+
+    function populateRegionDropdown() {
+      const select = document.getElementById('regionSelect');
+      const currentVal = select.value;
+      const regions = [...new Set(allPlaces.map(p => p.region))].sort((a, b) => a.localeCompare(b, 'de'));
+      select.innerHTML = `<option value="all">🌍 Alle Regionen</option>` +
+        regions.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+      if (regions.includes(currentVal)) select.value = currentVal;
+    }
+
+    function getFilteredPlaces() {
+      const q = filters.search.trim().toLowerCase();
+
+      return allPlaces.filter(p => {
+        const uData = getPlaceUserData(p.id);
+        if (filters.category !== "all" && p.category !== filters.category) return false;
+        if (filters.region !== "all" && p.region !== filters.region) return false;
+        if (filters.theme !== "all" && uData.theme !== filters.theme) return false;
+        if (filters.onlyTip && !p.tip) return false;
+        if (filters.onlyWalk && !p.walkable) return false;
+        if (filters.onlyFav && !uData.fav) return false;
+        if (filters.onlyMustDo && uData.status !== "Must-Do") return false;
+
+        if (q) {
+          const hay = `${p.name} ${p.type || ''} ${p.region} ${p.tip || ''} ${p.noteInfo || ''} ${uData.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (filters.sort === "distance") return a.distance - b.distance;
+        if (filters.sort === "rating") return (b.rating || 0) - (a.rating || 0);
+        return a.name.localeCompare(b.name, 'de');
+      });
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById('categoryFilters');
+      const isAll = filters.category === "all";
+
+      let html = `
+        <button onclick="setCategoryFilter('all')"
+          class="px-2.5 py-1 text-xs font-semibold rounded-full border transition ${
+            isAll
+              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">
+          Alle (${allPlaces.length})
+        </button>
+      `;
+
+      Object.values(CATEGORIES).forEach(cat => {
+        const active = filters.category === cat.id;
+        const count = allPlaces.filter(p => p.category === cat.id).length;
+        html += `
+          <button onclick="setCategoryFilter('${cat.id}')"
+            class="px-2.5 py-1 text-xs font-medium rounded-full border transition flex items-center gap-1.5 ${
+              active
+                ? `${cat.bgLight} ${cat.textDark} ${cat.border} ring-1 ring-inset`
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${cat.color};"></span>
+            <span>${cat.short}</span>
+            <span class="text-[10px] font-bold opacity-75">(${count})</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderMapLegend() {
+      const container = document.getElementById('mapLegendItems');
+      container.innerHTML = Object.values(CATEGORIES).map(cat => `
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full inline-block border border-white shadow-xs" style="background-color: ${cat.color};"></span>
+          <span class="text-slate-600">${cat.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderApp() {
+      const filtered = getFilteredPlaces();
+
+      // Update Counters
+      document.getElementById('resultsCount').textContent = `${filtered.length} von ${allPlaces.length} Orten angezeigt`;
+      document.getElementById('mobileCount').textContent = filtered.length;
+
+      // Update Cluster Markers
+      clusterGroup.clearLayers();
+      filtered.forEach(p => {
+        if (markersMap[p.id]) {
+          clusterGroup.addLayer(markersMap[p.id]);
+        }
+      });
+
+      // Render List
+      const listEl = document.getElementById('placesList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="text-3xl mb-2">🔍</div>
+            <p class="text-sm font-semibold text-slate-700">Keine Orte gefunden</p>
+            <p class="text-xs text-slate-500 mt-1">Passe deine Filter oder den Suchbegriff an.</p>
+            <button onclick="resetAllFilters()" class="mt-3 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg">
+              Alle Filter zurücksetzen
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(place => {
+        const cat = CATEGORIES[place.category] || CATEGORIES.nature;
+        const uData = getPlaceUserData(place.id);
+        const { mapsUrl, routeUrl } = getGoogleMapsUrls(place);
+        const isActive = activePlaceId === place.id;
+        const statusObj = STATUS_OPTIONS.find(s => s.value === uData.status) || STATUS_OPTIONS[0];
+
+        return `
+          <article id="card-${place.id}"
+            onclick="focusPlace('${place.id}')"
+            class="bg-white rounded-2xl border ${isActive ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200'} p-3.5 shadow-xs hover:shadow-md transition cursor-pointer">
+
+            <!-- Top Row -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${cat.bgLight} ${cat.textDark}">
+                  ${cat.icon} ${cat.short}
+                </span>
+                ${place.walkable ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🚶 Fußläufig</span>` : ''}
+                ${place.isCustom ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">✨ Eigener Ort</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg" title="Luftlinie ab Casa Alpha">
+                  📏 ${formatDistance(place.distance)}
+                </span>
+                <button onclick="event.stopPropagation(); toggleFavorite('${place.id}')"
+                  class="text-lg leading-none hover:scale-110 transition" title="Als Favorit merken">
+                  ${uData.fav ? '❤️' : '🤍'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Title & Meta -->
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-900 leading-snug">${escapeHTML(place.name)}</h3>
+              ${place.isCustom ? `
+                <button onclick="event.stopPropagation(); deleteCustomPlace('${place.id}')"
+                  class="text-xs text-rose-500 hover:text-rose-700 px-1.5 py-0.5 rounded hover:bg-rose-50" title="Eigenen Ort löschen">
+                  🗑️
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-1">
+              ${place.rating ? `<span class="font-semibold text-amber-600">★ ${place.rating.toFixed(1).replace('.', ',')}</span>` : ''}
+              ${place.reviews ? `<span>(${formatNumber(place.reviews)})</span>` : ''}
+              <span>· ${escapeHTML(place.type || 'Eigener Tipp')}</span>
+              ${place.price ? `<span>· <strong class="text-slate-700">${escapeHTML(place.price)}</strong></span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">📍 ${escapeHTML(place.region)}</div>
+
+            <!-- Host Tip Quote Box -->
+            ${place.tip ? `
+              <div class="mt-2.5 bg-amber-50/80 border-l-4 border-amber-400 px-3 py-2 rounded-r-xl text-xs text-slate-700 leading-relaxed">
+                <span class="font-semibold text-amber-900">💬 Gastgeber-Tipp:</span> „${escapeHTML(place.tip)}“
+              </div>
+            ` : ''}
+
+            ${place.noteInfo ? `
+              <div class="mt-2 bg-sky-50 border border-sky-200 px-2.5 py-1.5 rounded-xl text-xs text-sky-900">
+                ℹ️ ${escapeHTML(place.noteInfo)}
+              </div>
+            ` : ''}
+
+            <!-- Planning Controls -->
+            <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-2" onclick="event.stopPropagation()">
+              <div class="grid grid-cols-2 gap-2">
+                <select onchange="updateStatus('${place.id}', this.value)"
+                  class="text-xs font-semibold px-2 py-1.5 rounded-lg border cursor-pointer focus:outline-none ${statusObj.classes}">
+                  ${STATUS_OPTIONS.map(opt => `
+                    <option value="${opt.value}" ${uData.status === opt.value ? 'selected' : ''}>${opt.label}</option>
+                  `).join('')}
+                </select>
+
+                <select onchange="updateTheme('${place.id}', this.value)"
+                  class="text-xs font-medium px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer focus:outline-none">
+                  ${THEME_OPTIONS.map(t => `
+                    <option value="${t}" ${uData.theme === t ? 'selected' : ''}>📅 ${t}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <input
+                type="text"
+                value="${escapeHTML(uData.note)}"
+                onchange="updateNote('${place.id}', this.value)"
+                placeholder="📝 Eigene Notiz (z. B. Reservierung, Parken...)"
+                class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-400 transition"
+              />
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <a href="${routeUrl}" target="_blank" rel="noopener"
+                   class="flex-1 text-center text-[11px] font-semibold py-1.5 px-2 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition">
+                  🚗 Route ab Casa Alpha
+                </a>
+                <a href="${mapsUrl}" target="_blank" rel="noopener"
+                   class="text-center text-[11px] font-semibold py-1.5 px-2.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                  🗺️ Google Maps ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. INTERAKTIONEN, EIGENE ORTE & STEUERUNG
+    // =========================================================================
+
+    function focusPlace(id) {
+      const place = allPlaces.find(p => String(p.id) === String(id));
+      if (!place) return;
+      activePlaceId = place.id;
+
+      if (window.innerWidth < 1024) {
+        setMobileView('map');
+      }
+
+      const marker = markersMap[place.id];
+      if (marker) {
+        clusterGroup.zoomToShowLayer(marker, () => {
+          marker.openPopup();
+        });
+      }
+      renderApp();
+    }
+
+    function highlightListCard(id) {
+      activePlaceId = id;
+      renderApp();
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function setCategoryFilter(catId) {
+      filters.category = catId;
+      renderCategoryChips();
+      renderApp();
+    }
+
+    function toggleQuickFilter(type) {
+      if (type === 'tip') filters.onlyTip = !filters.onlyTip;
+      if (type === 'walk') filters.onlyWalk = !filters.onlyWalk;
+      if (type === 'fav') filters.onlyFav = !filters.onlyFav;
+      if (type === 'mustdo') filters.onlyMustDo = !filters.onlyMustDo;
+      updateQuickFilterUI();
+      renderApp();
+    }
+
+    function updateQuickFilterUI() {
+      const activeCls = "bg-slate-900 text-white border-slate-900";
+      const inactiveCls = "bg-white text-slate-700 border-slate-200 hover:bg-slate-100";
+
+      const setBtn = (id, active) => {
+        const el = document.getElementById(id);
+        el.className = `px-2.5 py-1 text-xs font-medium rounded-lg border transition ${active ? activeCls : inactiveCls}`;
+      };
+      setBtn('toggleTip', filters.onlyTip);
+      setBtn('toggleWalk', filters.onlyWalk);
+      setBtn('toggleFav', filters.onlyFav);
+      setBtn('toggleMustDo', filters.onlyMustDo);
+    }
+
+    function toggleFavorite(id) {
+      const data = getPlaceUserData(id);
+      data.fav = !data.fav;
+      saveUserState();
+      renderApp();
+      showToast(data.fav ? "❤️ Zu Favoriten hinzugefügt" : "Aus Favoriten entfernt");
+    }
+
+    function updateStatus(id, status) {
+      const data = getPlaceUserData(id);
+      data.status = status;
+      saveUserState();
+      renderApp();
+      showToast(`Status: ${status}`);
+    }
+
+    function updateTheme(id, theme) {
+      const data = getPlaceUserData(id);
+      data.theme = theme;
+      saveUserState();
+      renderApp();
+      showToast(`📅 Zugeordnet: ${theme}`);
+    }
+
+    function updateNote(id, note) {
+      const data = getPlaceUserData(id);
+      data.note = note.trim();
+      saveUserState();
+      showToast("📝 Notiz gespeichert");
+    }
+
+    // Eigene Orte hinzufügen
+    function openAddPlaceModal() {
+      const modal = document.getElementById('addPlaceModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddPlaceModal() {
+      const modal = document.getElementById('addPlaceModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function startMapPick() {
+      isPickingOnMap = true;
+      closeAddPlaceModal();
+      document.getElementById('mapPickerBanner').classList.remove('hidden');
+      document.getElementById('map').classList.add('map-picking-cursor');
+      if (window.innerWidth < 1024) setMobileView('map');
+    }
+
+    function finishMapPick() {
+      isPickingOnMap = false;
+      document.getElementById('mapPickerBanner').classList.add('hidden');
+      document.getElementById('map').classList.remove('map-picking-cursor');
+      openAddPlaceModal();
+    }
+
+    function cancelMapPick() {
+      isPickingOnMap = false;
+      document.getElementById('mapPickerBanner').classList.add('hidden');
+      document.getElementById('map').classList.remove('map-picking-cursor');
+      openAddPlaceModal();
+    }
+
+    function submitNewPlace(e) {
+      e.preventDefault();
+      const name = document.getElementById('newPlaceName').value.trim();
+      const category = document.getElementById('newPlaceCategory').value;
+      const region = document.getElementById('newPlaceRegion').value.trim() || "Puerto de la Cruz";
+      const lat = parseFloat(document.getElementById('newPlaceLat').value);
+      const lng = parseFloat(document.getElementById('newPlaceLng').value);
+      const note = document.getElementById('newPlaceNote').value.trim();
+
+      if (!name || isNaN(lat) || isNaN(lng)) return;
+
+      const newId = "custom_" + Date.now();
+      const newPlace = {
+        id: newId,
+        name,
+        lat,
+        lng,
+        category,
+        region,
+        rating: 0,
+        reviews: 0,
+        price: "",
+        type: "Eigener Ort",
+        walkable: haversineDistance(HOME_BASE.lat, HOME_BASE.lng, lat, lng) < 0.8,
+        tip: "",
+        isCustom: true
+      };
+
+      customPlaces.push(newPlace);
+      if (note) {
+        userState[newId] = { fav: true, status: "Must-Do", theme: "Noch offen", note };
+        saveUserState();
+      }
+      saveCustomPlaces();
+      rebuildAllPlaces();
+      rebuildMarkers();
+      populateRegionDropdown();
+      renderCategoryChips();
+      renderApp();
+
+      document.getElementById('addPlaceForm').reset();
+      closeAddPlaceModal();
+      focusPlace(newId);
+      showToast(`✨ "${name}" wurde hinzugefügt!`);
+    }
+
+    function deleteCustomPlace(id) {
+      customPlaces = customPlaces.filter(p => String(p.id) !== String(id));
+      saveCustomPlaces();
+      rebuildAllPlaces();
+      rebuildMarkers();
+      populateRegionDropdown();
+      renderCategoryChips();
+      renderApp();
+      showToast("🗑️ Eigener Ort gelöscht");
+    }
+
+    // Filter Reset & Suche
+    function clearSearch() {
+      document.getElementById('searchInput').value = "";
+      filters.search = "";
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderApp();
+    }
+
+    function resetAllFilters() {
+      filters.search = "";
+      filters.region = "all";
+      filters.theme = "all";
+      filters.sort = "distance";
+      filters.category = "all";
+      filters.onlyTip = false;
+      filters.onlyWalk = false;
+      filters.onlyFav = false;
+      filters.onlyMustDo = false;
+
+      document.getElementById('searchInput').value = "";
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('regionSelect').value = "all";
+      document.getElementById('themeSelect').value = "all";
+      document.getElementById('sortSelect').value = "distance";
+
+      updateQuickFilterUI();
+      renderCategoryChips();
+      renderApp();
+    }
+
+    // Zoom-Funktionen
+    function zoomToHome() {
+      if (window.innerWidth < 1024) setMobileView('map');
+      map.flyTo([HOME_BASE.lat, HOME_BASE.lng], 16, { duration: 0.8 });
+    }
+
+    function zoomToAll() {
+      if (window.innerWidth < 1024) setMobileView('map');
+      const bounds = clusterGroup.getBounds();
+      if (bounds.isValid()) {
+        bounds.extend([HOME_BASE.lat, HOME_BASE.lng]);
+        map.flyToBounds(bounds.pad(0.12), { duration: 0.9 });
+      } else {
+        zoomToHome();
+      }
+    }
+
+    // Mobile View Switcher
+    function setMobileView(view) {
+      const sidebar = document.getElementById('sidebarPanel');
+      const mapPanel = document.getElementById('mapPanel');
+      const btnList = document.getElementById('btnMobileList');
+      const btnMap = document.getElementById('btnMobileMap');
+
+      if (view === 'map') {
+        sidebar.classList.add('hidden', 'lg:flex');
+        mapPanel.classList.remove('hidden');
+        btnMap.className = "flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white transition";
+        btnList.className = "flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 transition";
+        setTimeout(() => map.invalidateSize(), 120);
+      } else {
+        sidebar.classList.remove('hidden');
+        mapPanel.classList.add('hidden', 'lg:block');
+        btnList.className = "flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-900 text-white transition";
+        btnMap.className = "flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 transition";
+      }
+    }
+
+    // Info Modal
+    function openInfoModal() {
+      const modal = document.getElementById('infoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      const modal = document.getElementById('infoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // CSV-Export
+    function exportToCSV() {
+      const headers = ["Name", "Kategorie", "Region", "Typ", "Bewertung", "Preis", "Distanz_km", "Fusslaeufig", "Favorit", "Status", "Thema_Tag", "Eigene_Notiz", "Gastgeber_Tipp", "Route_ab_Casa_Alpha"];
+      const rows = allPlaces.map(p => {
+        const u = getPlaceUserData(p.id);
+        const { routeUrl } = getGoogleMapsUrls(p);
+        return [
+          p.name,
+          (CATEGORIES[p.category] || CATEGORIES.nature).label,
+          p.region,
+          p.type || "",
+          p.rating ? p.rating.toFixed(1).replace('.', ',') : "",
+          p.price || "",
+          p.distance.toFixed(2).replace('.', ','),
+          p.walkable ? "Ja" : "Nein",
+          u.fav ? "Ja" : "Nein",
+          u.status,
+          u.theme,
+          u.note || "",
+          p.tip || "",
+          routeUrl
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(";");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Teneriffa_Casa_Alpha_Planung.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("📥 CSV erfolgreich exportiert");
+    }
+
+    // Toast Notification
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENER & INITIALISIERUNG
+    // =========================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      initMap();
+      populateRegionDropdown();
+      renderCategoryChips();
+      renderMapLegend();
+      renderApp();
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        filters.search = e.target.value;
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', !filters.search);
+        renderApp();
+      });
+
+      document.getElementById('regionSelect').addEventListener('change', (e) => {
+        filters.region = e.target.value;
+        renderApp();
+      });
+
+      document.getElementById('themeSelect').addEventListener('change', (e) => {
+        filters.theme = e.target.value;
+        renderApp();
+      });
+
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        filters.sort = e.target.value;
+        renderApp();
+      });
+
+      // Modals schließen bei Klick auf Hintergrund
+      document.getElementById('infoModal').addEventListener('click', (e) => {
+        if (e.target.id === 'infoModal') closeInfoModal();
+      });
+      document.getElementById('addPlaceModal').addEventListener('click', (e) => {
+        if (e.target.id === 'addPlaceModal') closeAddPlaceModal();
+      });
+    });
+  </script>
+</body>
+</html>
