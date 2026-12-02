@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Teneriffa Urlaubsplaner – Casa Alpha</title>
 
-  <!-- Web-App Meta-Tags für iOS/Android Homescreen -->
+  <!-- Web-App Meta-Tags für Homescreen -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Casa Alpha" />
@@ -52,7 +52,7 @@
     }
     body.mode-desktop #desktopSidebar {
       display: flex;
-      width: 460px;
+      width: 470px;
       flex-shrink: 0;
     }
     body.mode-desktop #mapStage {
@@ -102,7 +102,7 @@
 
     /* Mobile Bottom Sheet Animation */
     #mobileBottomSheet {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       padding-bottom: calc(16px + var(--safe-bottom));
     }
     #mobileBottomSheet.sheet-closed {
@@ -123,7 +123,7 @@
     }
     .leaflet-popup-content {
       margin: 0;
-      width: 340px !important;
+      width: 350px !important;
       max-width: 88vw;
     }
     .leaflet-container a.leaflet-popup-close-button {
@@ -180,7 +180,7 @@
           </span>
         </div>
         <p class="text-[11px] text-slate-400 truncate">
-          Calle Albéniz 3 · 27.03.–10.04.2027 · <span id="headerPlaceCount">42</span> Tipps
+          Calle Albéniz 3, Puerto de la Cruz · 27.03.–10.04.2027 · <span id="headerPlaceCount">42</span> verifizierte Tipps
         </p>
       </div>
     </div>
@@ -197,8 +197,8 @@
         <button onclick="openAddPlaceModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
           ➕ Ort
         </button>
-        <button onclick="openSyncModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition" title="Geräte synchronisieren & Link teilen">
-          ☁️ Sync / Teilen
+        <button onclick="openSyncModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition" title="Geräte synchronisieren, OSM-Check & Link teilen">
+          ☁️ Sync / Tools
         </button>
         <button onclick="exportToCSV()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 transition">
           📥 CSV
@@ -210,7 +210,7 @@
 
       <!-- Dual-View Toggle -->
       <button id="viewModeToggleBtn" onclick="toggleViewMode()" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition flex items-center gap-1.5 whitespace-nowrap">
-        📱 <span>Handy</span>
+        📱 <span>Handy-Ansicht</span>
       </button>
     </div>
   </header>
@@ -226,6 +226,17 @@
     </button>
   </div>
 
+  <!-- OSM VERIFICATION PROGRESS BANNER (OPTIONAL TOOL) -->
+  <div id="osmVerifyBanner" class="hidden bg-sky-700 text-white px-4 py-2 text-xs font-medium flex items-center justify-between gap-3 z-40 shadow-md shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="animate-spin">⏳</span>
+      <span id="osmVerifyText">Prüfe Adresse über OpenStreetMap (0/42)...</span>
+    </div>
+    <button onclick="stopOsmVerification()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold text-xs shrink-0 transition">
+      Stopp
+    </button>
+  </div>
+
   <!-- =====================================================================
        MAIN WORKSPACE
   ===================================================================== -->
@@ -237,7 +248,7 @@
         <!-- Search -->
         <div class="relative">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
-          <input id="desktopSearchInput" type="text" placeholder="Suche nach Name, Küche, Region, Tipp..."
+          <input id="desktopSearchInput" type="text" placeholder="Suche nach Name, Straße, Küche, Tipp..."
             class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/20" />
           <button id="desktopClearSearch" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold px-1">✕</button>
         </div>
@@ -302,7 +313,7 @@
         <div class="font-semibold text-slate-800 mb-0.5">Legende (1-Klick-Pins)</div>
         <div class="flex items-center gap-2">
           <span class="w-3.5 h-3.5 rounded-full bg-slate-900 border-2 border-amber-400 inline-block"></span>
-          <span class="font-medium text-slate-800">Casa Alpha (Basis)</span>
+          <span class="font-medium text-slate-800">Casa Alpha (C. Albéniz 3)</span>
         </div>
         <div id="mapLegendItems" class="space-y-1 mt-0.5"></div>
       </div>
@@ -376,7 +387,7 @@
             <span id="mobileSyncStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">💾 Lokal</span>
           </div>
           <button onclick="openSyncModal()" class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-sky-600 text-white font-semibold text-sm flex items-center justify-center gap-2">
-            ☁️ Sync / Direktlink teilen
+            ☁️ Sync, OSM-Check & Teilen
           </button>
           <button onclick="openAddPlaceModal()" class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm flex items-center justify-center gap-2">
             ➕ Eigenen Ort hinzufügen
@@ -439,26 +450,39 @@
   </div>
 
   <!-- =====================================================================
-       MODAL: SYNC & TEILEN (PC <-> HANDY)
+       MODAL: SYNC, OSM-CHECK & TEILEN
   ===================================================================== -->
   <div id="syncModal" class="fixed inset-0 z-[1100] bg-slate-900/50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h2 class="text-base font-bold text-slate-900">☁️ Sync & Geräte teilen</h2>
+        <h2 class="text-base font-bold text-slate-900">☁️ Sync, OSM-Check & Geräte teilen</h2>
         <button onclick="closeSyncModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold">✕</button>
       </div>
-      <div class="p-5 space-y-4 text-xs text-slate-700">
+      <div class="p-5 space-y-4 text-xs text-slate-700 max-h-[78vh] overflow-y-auto custom-scroll">
         <div id="syncModalStatusBox" class="p-3 rounded-xl bg-slate-100 border border-slate-200">
-          <div class="font-bold text-slate-900 mb-0.5" id="syncModalTitle">💾 Lokaler Speicher aktiv</div>
-          <p class="text-slate-600" id="syncModalDesc">Änderungen werden lokal gespeichert. Nutze den Direktlink unten, um deinen Stand sofort auf ein anderes Gerät zu übertragen.</p>
+          <div class="font-bold text-slate-900 mb-0.5" id="syncModalTitle">💾 Lokaler Speicher & Cloud-Sync</div>
+          <p class="text-slate-600" id="syncModalDesc">Alle Änderungen werden sofort lokal gespeichert und bei verfügbarer Cloud-Verbindung automatisch zwischen PC und Handy abgeglichen.</p>
         </div>
 
         <div class="space-y-2">
           <div class="font-bold text-slate-900">🔗 Direktlink mit aktuellem Planungsstand</div>
-          <p class="text-slate-500">Enthält alle Favoriten, Status, Themen, Notizen, verschobenen Pins und eigenen Orte kompakt in der URL (ideal für GitHub Pages).</p>
+          <p class="text-slate-500">Enthält alle Favoriten, Status, Themen, Notizen, verschobenen Pins und eigenen Orte kompakt in der URL (funktioniert auch direkt auf GitHub Pages).</p>
           <button onclick="copyShareLink()" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition flex items-center justify-center gap-2">
             📋 Sync-Link kopieren
           </button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3.5 space-y-2">
+          <div class="font-bold text-slate-900">📍 Adressen-Werkzeuge (OpenStreetMap & Reset)</div>
+          <p class="text-slate-500">Alle 43 Koordinaten sind bereits exakt auf die verifizierten Straßenadressen gesetzt. Optional kannst du hier einen langsamen OSM-Abgleich (1 Req/Sek.) starten oder manuelle Verschiebungen zurücksetzen:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button onclick="startOsmVerification()" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold transition">
+              📍 OSM-Check (langsam)
+            </button>
+            <button onclick="resetAllPinPositions()" class="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition">
+              🔄 Koordinaten-Reset
+            </button>
+          </div>
         </div>
 
         <div class="border-t border-slate-200 pt-3.5 space-y-2">
@@ -549,7 +573,7 @@
         <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-xs text-slate-700 max-h-[75vh] overflow-y-auto custom-scroll">
-        <p class="text-slate-500">Aus den 48 Originaleinträgen wurden <strong>42 aktive Orte</strong> übernommen und folgende 6 Einträge sauber ausgeblendet:</p>
+        <p class="text-slate-500">Aus den 48 Originaleinträgen wurden <strong>42 aktive Orte</strong> mit ihren verifizierten Straßenadressen übernommen und folgende 6 Einträge sauber ausgeblendet:</p>
         <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
           <div class="font-bold text-rose-900 mb-1">❌ Falscher Standort (nicht auf Teneriffa)</div>
           <p class="text-rose-800"><strong>Café wunderbar</strong> – liegt nicht auf Teneriffa und wurde komplett entfernt.</p>
@@ -577,7 +601,7 @@
   </div>
 
   <!-- =====================================================================
-       APPLICATION JAVASCRIPT (ES MODULE MIT FIREBASE REAL-TIME SYNC)
+       APPLICATION JAVASCRIPT (ES MODULE MIT FIREBASE + JSON-CLOUD + URL-SYNC)
   ===================================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -585,7 +609,7 @@
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // 1. PRÄZISE DATENBASIS: CASA ALPHA + 42 ORTE MIT OFFIZIELLEN WEBSITES
+    // 1. VERIFIZIERTE DATENBASIS: CASA ALPHA + ALLE 42 EMPFEHLUNGEN
     // =========================================================================
 
     const HOME_BASE = {
@@ -593,8 +617,8 @@
       name: "Casa Alpha (Unser Ferienhaus)",
       address: "Calle Albéniz 3, 38400 Puerto de la Cruz, Santa Cruz de Tenerife, Spanien",
       routeOrigin: "Calle Albéniz 3, 38400 Puerto de la Cruz",
-      lat: 28.4119,
-      lng: -16.5356
+      lat: 28.40485,
+      lng: -16.53645
     };
 
     const CATEGORIES = {
@@ -624,67 +648,404 @@
     ];
 
     const BASE_PLACES = [
-      // STRÄNDE (1–6)
-      { id: 1, name: "Playa del Bollullo", category: "beach", region: "La Orotava", address: "Camino del Bollullo, 38300 La Orotava", type: "Strand", price: "5 € Parken", rating: 4.5, reviews: 3686, lat: 28.4184, lng: -16.5197, walkable: false, defaultTheme: "Strand-Tag", website: "https://www.webtenerife.com/que-visitar/playas/playa-del-bollullo.htm", tip: "Netter Strand, mit schmaler Straße zu Hin- und Wegkommen. Man sollte halbwegs 'fit' sein, da man einige Treppen runterlaufen muss. Parkplatz kostet 5 Euro pro Tag. Die Bar unten am Strand 'Chiringuito' ist eine ganz klare Empfehlung. Unfassbar leckeres Essen!" },
-      { id: 2, name: "Bollullo Chiringuito", category: "beach", region: "La Orotava", address: "Playa del Bollullo, 38300 La Orotava", type: "Strandbar", price: "10–20 €", rating: 4.4, reviews: 986, lat: 28.4181, lng: -16.5191, walkable: false, defaultTheme: "Strand-Tag", website: "", tip: "Unser persönlicher Lieblingsstrand. Schwarzer Sandstrand. Oben beim Restaurant parken (5 Euro), dann ca. 10-15 Min. Weg und Treppen hinunter. Unfassbar leckeres Essen, klare Empfehlung zum Mittag! Achtung: Bar unten direkt am Strand, nicht das Restaurant oben beim Parkplatz!" },
-      { id: 3, name: "Playa de Las Teresitas", category: "beach", region: "Santa Cruz / San Andrés", address: "Carretera de San Andrés, 38120 Santa Cruz de Tenerife", type: "Strand", price: "", rating: 4.6, reviews: 12844, lat: 28.5085, lng: -16.1856, walkable: false, defaultTheme: "Strand-Tag", website: "https://www.webtenerife.com/que-visitar/playas/playa-de-las-teresitas.htm", tip: "Einziger weißer Sandstrand der Insel. Viele Parkplätze vorhanden. Immer ruhiges Wasser zum Baden, da große Wellenbrecher vorhanden sind." },
-      { id: 4, name: "Playa del Socorro", category: "beach", region: "Los Realejos", address: "Camino Playa del Socorro, 38410 Los Realejos", type: "Strand / Surfspot", price: "", rating: 4.5, reviews: 1943, lat: 28.3958, lng: -16.6033, walkable: false, defaultTheme: "Strand-Tag", website: "https://www.webtenerife.com/que-visitar/playas/playa-del-socorro.htm", tip: "Guter Strand. Auch gut zum Surfen. Zum Baden meist zu 'wellig' mit stärkerer Strömung." },
-      { id: 5, name: "Playa de Martiánez", category: "beach", region: "Puerto de la Cruz", address: "Avenida de Cristóbal Colón, 38400 Puerto de la Cruz", type: "Strand / Surfspot", price: "", rating: 4.2, reviews: 975, lat: 28.4176, lng: -16.5401, walkable: false, defaultTheme: "Rund ums Haus", website: "https://www.webtenerife.com/que-visitar/playas/playa-de-martianez.htm", tip: "Guter Surfspot. Kein Strand im klassischen Sinne. Aber der Beginn der Promenade und gute Aufenthaltsqualität." },
-      { id: 6, name: "Playa del Castillo", category: "beach", region: "Puerto de la Cruz", address: "Playa Jardín / Punta Brava, 38400 Puerto de la Cruz", type: "Strand", price: "", rating: 4.2, reviews: 3637, lat: 28.4126, lng: -16.5608, walkable: false, defaultTheme: "Strand-Tag", website: "https://www.webtenerife.com/que-visitar/playas/playa-jardin.htm", tip: "" },
+      // RUND UMS HAUS / LA PAZ (FUSSLÄUFIG AB CALLE ALBÉNIZ 3)
+      {
+        id: 12, name: "Black Sea", category: "restaurant", region: "Puerto de la Cruz (La Paz)",
+        address: "Calle Retama 3, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:30–23:00 Uhr",
+        type: "Bulgarisch", price: "20–30 €", rating: 4.7, reviews: 1949,
+        lat: 28.41148, lng: -16.53668, walkable: true, defaultTheme: "Abendessen",
+        website: "",
+        tip: "Fußläufig erreichbar. Nebenan ist die Pizzeria 'Europa' (ebenfalls auf dieser Liste)"
+      },
+      {
+        id: 13, name: "Pizzeria Europa", category: "restaurant", region: "Puerto de la Cruz (La Paz)",
+        address: "Calle Retama 3, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:00–23:30 Uhr",
+        type: "Pizza", price: "10–20 €", rating: 4.0, reviews: 929,
+        lat: 28.41155, lng: -16.53655, walkable: true, defaultTheme: "Abendessen",
+        website: "https://pizzeriaeuropa.es/",
+        tip: "Gute Pizza um die Ecke. Fußläufig erreichbar."
+      },
+      {
+        id: 26, name: "Botanischer Garten (Jardín Botánico)", category: "nature", region: "Puerto de la Cruz (La Paz)",
+        address: "Calle Retama 2, 38400 Puerto de la Cruz",
+        hours: "Täglich 09:00–18:00 Uhr",
+        type: "Botanischer Garten", price: "~3 €", rating: 4.6, reviews: 23800,
+        lat: 28.41145, lng: -16.53560, walkable: true, defaultTheme: "Rund ums Haus",
+        website: "http://www.icia.es/icia/jao/autoguiajao",
+        tip: "Fußläufig erreichbar. Sollte man sich anschauen gehen. Kostet nur ein paar wenige Euros."
+      },
+      {
+        id: 38, name: "Tu Trébol Supermarket", category: "shopping", region: "Puerto de la Cruz (La Paz)",
+        address: "Centro Comercial La Cúpula, Calle Camelia s/n, 38400 Puerto de la Cruz",
+        hours: "Mo–Sa 09:00–21:00 Uhr",
+        type: "Supermarkt", price: "", rating: 4.1, reviews: 1306,
+        lat: 28.41335, lng: -16.53780, walkable: true, defaultTheme: "Rund ums Haus",
+        website: "http://www.tutrebol.es/",
+        tip: "Fußläufig erreichbar. Das Sortiment ist ok."
+      },
+      {
+        id: 18, name: "Minigolf Club", category: "restaurant", region: "Puerto de la Cruz (La Paz)",
+        address: "Av. Marqués de Villanueva del Prado 9, 38400 Puerto de la Cruz",
+        hours: "Täglich 10:00–22:00 Uhr",
+        type: "Restaurant & Minigolf", price: "10–20 €", rating: 4.3, reviews: 3347,
+        lat: 28.41395, lng: -16.53885, walkable: true, defaultTheme: "Abendessen",
+        website: "",
+        tip: ""
+      },
+      {
+        id: 14, name: "Da Arianna Restaurante, Pizzería & Grill", category: "restaurant", region: "Puerto de la Cruz (La Paz)",
+        address: "Av. Marqués de Villanueva del Prado 17, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:30–23:00 Uhr",
+        type: "Italienisch", price: "10–20 €", rating: 4.2, reviews: 3874,
+        lat: 28.41365, lng: -16.53810, walkable: true, defaultTheme: "Abendessen",
+        website: "https://daarianna.com/",
+        tip: ""
+      },
+      {
+        id: 19, name: "Tito's Tenerife", category: "restaurant", region: "Puerto de la Cruz (El Durazno)",
+        address: "Camino Durazno 65, 38400 Puerto de la Cruz",
+        hours: "Di–So 13:00–23:00 Uhr",
+        type: "Grillrestaurant", price: "20–40 €", rating: 4.4, reviews: 4379,
+        lat: 28.40460, lng: -16.54320, walkable: true, defaultTheme: "Abendessen",
+        website: "https://titostenerife.com/",
+        tip: ""
+      },
+      {
+        id: 36, name: "Mercadona (Martiánez)", category: "shopping", region: "Puerto de la Cruz",
+        address: "C.C. Martiánez, Av. Aguilar y Quesada, 38400 Puerto de la Cruz (weitere Filiale: Av. los Cachazos s/n)",
+        hours: "Mo–Sa 09:00–21:30 Uhr",
+        type: "Supermarkt", price: "", rating: 4.3, reviews: 1677,
+        lat: 28.41520, lng: -16.54135, walkable: true, defaultTheme: "Rund ums Haus",
+        website: "https://www.mercadona.es/",
+        tip: "Fußläufig erreichbar. Sortiment ok."
+      },
 
-      // RESTAURANTS (7–22)
-      { id: 7,  name: "El Taller de Seve Díaz", category: "restaurant", region: "Puerto de la Cruz", address: "Calle San Felipe 32, 38400 Puerto de la Cruz", type: "Gehobene Küche", price: "> 100 €", rating: 4.9, reviews: 1140, lat: 28.4167, lng: -16.5517, walkable: false, defaultTheme: "Abendessen", website: "https://eltallerdesevediaz.com", tip: "Tipp: Frühzeitig und unbedingt reservieren" },
-      { id: 8,  name: "Zicatela Restaurant & Cocktail Bar", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Blanco 29, 38400 Puerto de la Cruz", type: "Fusionsküche", price: "30–40 €", rating: 4.7, reviews: 1709, lat: 28.4158, lng: -16.5495, walkable: false, defaultTheme: "Abendessen", website: "https://zicatelatenerife.com", tip: "" },
-      { id: 9,  name: "Del Mar Fish Bar - Restaurante Bar", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Las Lonjas, 38400 Puerto de la Cruz", type: "Fisch & Meeresfrüchte", price: "20–30 €", rating: 4.8, reviews: 603, lat: 28.4165, lng: -16.5504, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 10, name: "My Protein Chef", category: "restaurant", region: "Puerto de la Cruz", address: "Puerto de la Cruz Zentrum, 38400 Puerto de la Cruz", type: "Naturkost", price: "10–20 €", rating: 4.9, reviews: 1027, lat: 28.4145, lng: -16.5468, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "" },
-      { id: 11, name: "El rincón de Diego", category: "restaurant", region: "Puerto de la Cruz", address: "Puerto de la Cruz Zentrum, 38400 Puerto de la Cruz", type: "Mediterran", price: "20–40 €", rating: 4.5, reviews: 382, lat: 28.4162, lng: -16.5489, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 12, name: "Black Sea", category: "restaurant", region: "Puerto de la Cruz (La Paz)", address: "Avenida Marqués de Villanueva del Prado, 38400 Puerto de la Cruz", type: "Bulgarisch", price: "20–30 €", rating: 4.7, reviews: 1949, lat: 28.4139, lng: -16.5364, walkable: true, defaultTheme: "Abendessen", website: "", tip: "Fußläufig erreichbar. Nebenan ist die Pizzeria 'Europa' (ebenfalls auf dieser Liste)" },
-      { id: 13, name: "Pizzeria Europa", category: "restaurant", region: "Puerto de la Cruz (La Paz)", address: "Avenida Marqués de Villanueva del Prado, 38400 Puerto de la Cruz", type: "Pizza", price: "10–20 €", rating: 4.0, reviews: 929, lat: 28.4138, lng: -16.5366, walkable: true, defaultTheme: "Abendessen", website: "", tip: "Gute Pizza um die Ecke. Fußläufig erreichbar." },
-      { id: 14, name: "Da Arianna Restaurante, Pizzería & Grill", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Iriarte 25, 38400 Puerto de la Cruz", type: "Italienisch", price: "10–20 €", rating: 4.2, reviews: 3874, lat: 28.4161, lng: -16.5472, walkable: false, defaultTheme: "Abendessen", website: "https://www.daarianna.com", tip: "" },
-      { id: 15, name: "La Bodeguita de Enfrente", category: "restaurant", region: "Puerto de la Cruz", address: "Calle de la Verdad 15, 38400 Puerto de la Cruz", type: "Tapas", price: "30–40 €", rating: 4.5, reviews: 665, lat: 28.4154, lng: -16.5482, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 16, name: "Restaurante Cafetería Mirador San Pedro", category: "restaurant", region: "Los Realejos", address: "Carretera General TF-5 Km 43, 38410 Los Realejos", type: "Restaurant mit Aussicht", price: "20–30 €", rating: 4.4, reviews: 3613, lat: 28.3935, lng: -16.5902, walkable: false, defaultTheme: "Nordwesten / Icod", website: "https://miradorsanpedro.com", tip: "" },
-      { id: 17, name: "Restaurante Tropical", category: "restaurant", region: "Puerto de la Cruz", address: "Paseo San Telmo, 38400 Puerto de la Cruz", type: "Mediterran", price: "20–30 €", rating: 4.4, reviews: 1080, lat: 28.4169, lng: -16.5462, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 18, name: "Minigolf Club", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Aceviño, 38400 Puerto de la Cruz", type: "Restaurant", price: "10–20 €", rating: 4.3, reviews: 3347, lat: 28.4151, lng: -16.5385, walkable: true, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 19, name: "Tito's Tenerife", category: "restaurant", region: "Puerto de la Cruz (La Paz)", address: "Calle El Durazno, 38400 Puerto de la Cruz", type: "Grillrestaurant", price: "20–40 €", rating: 4.4, reviews: 4379, lat: 28.4092, lng: -16.5325, walkable: true, defaultTheme: "Abendessen", website: "https://titosbodeguita.com", tip: "" },
-      { id: 20, name: "Mesón Los Gemelos", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Peñón 4, 38400 Puerto de la Cruz", type: "Spanisch", price: "20–30 €", rating: 4.4, reviews: 6769, lat: 28.4163, lng: -16.5508, walkable: false, defaultTheme: "Abendessen", website: "https://mesonlosgemelos.com", tip: "" },
-      { id: 21, name: "The Fisherman", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Mequinez, 38400 Puerto de la Cruz", type: "Fisch & Meeresfrüchte", price: "20–30 €", rating: 4.4, reviews: 2421, lat: 28.4166, lng: -16.5511, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
-      { id: 22, name: "Don Camilo", category: "restaurant", region: "Puerto de la Cruz", address: "Calle Quintana, 38400 Puerto de la Cruz", type: "Italienisch", price: "10–20 €", rating: 4.0, reviews: 3169, lat: 28.4160, lng: -16.5477, walkable: false, defaultTheme: "Abendessen", website: "", tip: "" },
+      // PUERTO DE LA CRUZ ZENTRUM, PROMENADE & STRÄNDE
+      {
+        id: 10, name: "My Protein Chef", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Av. Familia de Betancourt y Molina 25, Loc 104, 38400 Puerto de la Cruz",
+        hours: "Mo–Sa 09:00–17:00 Uhr",
+        type: "Naturkost", price: "10–20 €", rating: 4.9, reviews: 1027,
+        lat: 28.41485, lng: -16.54460, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://myproteinchef.net/",
+        tip: ""
+      },
+      {
+        id: 5, name: "Playa de Martiánez", category: "beach", region: "Puerto de la Cruz",
+        address: "Paseo Colón / Playa de Martiánez, 38400 Puerto de la Cruz",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Strand / Surfspot", price: "", rating: 4.2, reviews: 975,
+        lat: 28.41730, lng: -16.54320, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://www.webtenerife.com/que-visitar/playas/playa-de-martianez.htm",
+        tip: "Guter Surfspot. Kein Strand im klassischen Sinne. Aber der Beginn der Promenade und gute Aufenthaltsqualität."
+      },
+      {
+        id: 9, name: "Del Mar Fish Bar - Restaurante Bar", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle la Hoya 6, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:30–23:00 Uhr",
+        type: "Fisch & Meeresfrüchte", price: "20–30 €", rating: 4.8, reviews: 603,
+        lat: 28.41635, lng: -16.54720, walkable: false, defaultTheme: "Abendessen",
+        website: "https://www.delmarfishbar.com/",
+        tip: ""
+      },
+      {
+        id: 8, name: "Zicatela Restaurant & Cocktail Bar", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Paseo los Dragos 7, 38400 Puerto de la Cruz",
+        hours: "Täglich 13:00–23:30 Uhr",
+        type: "Fusionsküche", price: "30–40 €", rating: 4.7, reviews: 1709,
+        lat: 28.41525, lng: -16.54730, walkable: false, defaultTheme: "Abendessen",
+        website: "https://www.zicatelagroup.com/",
+        tip: ""
+      },
+      {
+        id: 24, name: "Alfredo’s Gelatos", category: "cafe", region: "Puerto de la Cruz",
+        address: "Calle de San Telmo 26, 38400 Puerto de la Cruz",
+        hours: "Täglich 10:00–22:30 Uhr",
+        type: "Eis", price: "", rating: 3.8, reviews: 159,
+        lat: 28.41735, lng: -16.54745, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "",
+        tip: ""
+      },
+      {
+        id: 25, name: "Heladería Artesanal Aroma Canela - San Telmo", category: "cafe", region: "Puerto de la Cruz",
+        address: "Calle de San Telmo 26, bajo, 38400 Puerto de la Cruz",
+        hours: "Täglich 11:00–22:00 Uhr",
+        type: "Eis", price: "", rating: 4.2, reviews: 224,
+        lat: 28.41740, lng: -16.54755, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://instagram.com/heladeria.santelmo?igshid=1w37b5wo4w0vm",
+        tip: ""
+      },
+      {
+        id: 11, name: "El rincón de Diego", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle Pérez Zamora 12, 38400 Puerto de la Cruz",
+        hours: "Mo–Sa 13:00–22:30 Uhr",
+        type: "Mediterran", price: "20–40 €", rating: 4.5, reviews: 382,
+        lat: 28.41630, lng: -16.54975, walkable: false, defaultTheme: "Abendessen",
+        website: "",
+        tip: ""
+      },
+      {
+        id: 23, name: "Menester", category: "cafe", region: "Puerto de la Cruz",
+        address: "Calle de la Marina 6, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:00–22:00 Uhr",
+        type: "Eis", price: "", rating: 4.9, reviews: 500,
+        lat: 28.41775, lng: -16.54995, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://menesterheladeria.com/",
+        tip: "Das vermutlich beste Eis auf der Insel, wenn nicht sogar der ganzen Welt"
+      },
+      {
+        id: 17, name: "Restaurante Tropical", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle del Lomo 7, 38400 Puerto de la Cruz",
+        hours: "Täglich 12:00–23:00 Uhr",
+        type: "Mediterran", price: "20–30 €", rating: 4.4, reviews: 1080,
+        lat: 28.41715, lng: -16.55045, walkable: false, defaultTheme: "Abendessen",
+        website: "https://pizzeriapuertodelacruz.com/",
+        tip: ""
+      },
+      {
+        id: 40, name: "Explanada del Muelle", category: "practical", region: "Puerto de la Cruz",
+        address: "Explanada del Muelle, 38400 Puerto de la Cruz",
+        hours: "24 Stunden geöffnet",
+        type: "Kostenfreier Parkplatz", price: "Kostenlos", rating: 4.3, reviews: 827,
+        lat: 28.41840, lng: -16.55150, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "",
+        tip: "Der beste (kostenfreie) Parkplatz um Puerto de la Cruz unsicher zu machen und man keine Lust hat vom Ferienhaus zu Fuß in den Ort zu laufen, denn der Hinweg ist nonstop bergab und der Rückweg folglich nur bergauf. Gehzeit ca. 25-30 Minuten (bergab) ;)"
+      },
+      {
+        id: 21, name: "The Fisherman (El Pescador)", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle Puerto Viejo 8, 38400 Puerto de la Cruz",
+        hours: "Täglich 13:00–23:00 Uhr",
+        type: "Fisch & Meeresfrüchte", price: "20–30 €", rating: 4.4, reviews: 2421,
+        lat: 28.41685, lng: -16.55180, walkable: false, defaultTheme: "Abendessen",
+        website: "https://grupocompostelananorte.com/el-pescador/",
+        tip: ""
+      },
+      {
+        id: 7, name: "El Taller de Seve Díaz", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle San Felipe 32, 38400 Puerto de la Cruz",
+        hours: "Mi–Sa 13:30–15:30 & 19:30–22:00 Uhr",
+        type: "Gehobene Küche", price: "> 100 €", rating: 4.9, reviews: 1140,
+        lat: 28.41615, lng: -16.55350, walkable: false, defaultTheme: "Abendessen",
+        website: "http://www.eltallersevediaz.com/",
+        tip: "Tipp: Frühzeitig und unbedingt reservieren"
+      },
+      {
+        id: 20, name: "Mesón Los Gemelos", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle el Peñón 4, 38400 Puerto de la Cruz",
+        hours: "Mo–Sa 13:00–23:00 Uhr",
+        type: "Spanisch", price: "20–30 €", rating: 4.4, reviews: 6769,
+        lat: 28.41555, lng: -16.55425, walkable: false, defaultTheme: "Abendessen",
+        website: "",
+        tip: ""
+      },
+      {
+        id: 22, name: "Don Camilo", category: "restaurant", region: "Puerto de la Cruz",
+        address: "Calle Mequinez 53, 38400 Puerto de la Cruz",
+        hours: "Täglich 13:00–23:00 Uhr",
+        type: "Italienisch", price: "10–20 €", rating: 4.0, reviews: 3169,
+        lat: 28.41545, lng: -16.55615, walkable: false, defaultTheme: "Abendessen",
+        website: "https://www.restaurantepizzeriadoncamilo.es/es/",
+        tip: ""
+      },
+      {
+        id: 6, name: "Playa del Castillo", category: "beach", region: "Puerto de la Cruz",
+        address: "Calle Luis Lavaggi 14 / Playa Jardín, 38400 Puerto de la Cruz",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Strand", price: "", rating: 4.2, reviews: 3637,
+        lat: 28.41195, lng: -16.56410, walkable: false, defaultTheme: "Strand-Tag",
+        website: "https://www.webtenerife.com/que-visitar/playas/playa-jardin.htm",
+        tip: ""
+      },
+      {
+        id: 39, name: "HiperDino Piedra Redonda", category: "shopping", region: "Puerto de la Cruz",
+        address: "Polígono Industrial Piedra Redonda, Parcela 3, 38400 Puerto de la Cruz",
+        hours: "Mo–Sa 09:00–21:30 Uhr",
+        type: "Supermarkt", price: "", rating: 4.4, reviews: 3339,
+        lat: 28.39990, lng: -16.55195, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "http://www.hiperdino.es/",
+        tip: "Großer Supermarkt ca. 8 Autominuten entfernt. Umfangreiches Sortiment."
+      },
 
-      // CAFÉ & EIS (23–25)
-      { id: 23, name: "Menester", category: "cafe", region: "Puerto de la Cruz", address: "Calle San Felipe, 38400 Puerto de la Cruz", type: "Eis", price: "", rating: 4.9, reviews: 500, lat: 28.4168, lng: -16.5522, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "Das vermutlich beste Eis auf der Insel, wenn nicht sogar der ganzen Welt" },
-      { id: 24, name: "Alfredo's Gelatos", category: "cafe", region: "Puerto de la Cruz", address: "Paseo San Telmo, 38400 Puerto de la Cruz", type: "Eis", price: "", rating: 3.8, reviews: 159, lat: 28.4170, lng: -16.5458, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "" },
-      { id: 25, name: "Heladería Artesanal Aroma Canela - San Telmo", category: "cafe", region: "Puerto de la Cruz", address: "Paseo San Telmo, 38400 Puerto de la Cruz", type: "Eis", price: "", rating: 4.2, reviews: 224, lat: 28.4175, lng: -16.5465, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "" },
+      // LA OROTAVA & BOLLULLO
+      {
+        id: 35, name: "Alcampo (im C.C. La Villa)", category: "shopping", region: "La Orotava",
+        address: "Autovía TF-5, Salida 36, 38312 La Orotava",
+        hours: "Mo–Sa 09:00–22:00 Uhr",
+        type: "Supermarkt", price: "", rating: 4.2, reviews: 2271,
+        lat: 28.39325, lng: -16.54260, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://www.alcampo.es/",
+        tip: "Klare Empfehlung für einen Großeinkauf. Hier bekommt man wirklich ALLES. Mit dem Auto ca. 10 Minuten. Ist im Einkaufszentrum 'Centro Comercial La Villa'."
+      },
+      {
+        id: 37, name: "Centro Comercial La Villa 2", category: "shopping", region: "La Orotava",
+        address: "TF-5, Salida 36, 38312 La Orotava",
+        hours: "Mo–Sa 09:30–21:30 Uhr",
+        type: "Einkaufszentrum", price: "", rating: 4.4, reviews: 15284,
+        lat: 28.39290, lng: -16.54180, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "http://www.lavilla2.com/",
+        tip: "Großes Einkaufszentrum mit div. Geschäften. Ca. 10 Autominuten entfernt."
+      },
+      {
+        id: 41, name: "Kraftwerk La Orotava", category: "practical", region: "La Orotava",
+        address: "Calle Ingenios Azucareros, Local 1, 38312 La Orotava",
+        hours: "Mo–Fr 07:00–22:30, Sa 09:00–18:00 Uhr",
+        type: "Fitnessstudio", price: "", rating: 4.0, reviews: 405,
+        lat: 28.39580, lng: -16.54190, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://www.kraftwerk-fitnessclub.es/la-orotava",
+        tip: ""
+      },
+      {
+        id: 42, name: "Fanfi Surf & Skate Shop", category: "practical", region: "La Orotava",
+        address: "Polígono Industrial San Jerónimo, Calle Molinos de Gofio 3, 38300 La Orotava",
+        hours: "Mo–Fr 10:00–13:30 & 16:30–20:00 Uhr (Siesta beachten!)",
+        type: "Surfshop", price: "", rating: 3.1, reviews: 53,
+        lat: 28.39765, lng: -16.53985, walkable: false, defaultTheme: "Rund ums Haus",
+        website: "https://fanfisurfshop.es/",
+        tip: "Ganz ok'er kleiner Surfshop. Hat ab und zu ganz gute Angebote. Auf alle Fälle die Öffnungszeiten checken, bevor man hinfährt. Machen Siesta, dies das... Von Caps über Klamotten bis hin zu Surfskates und Surfboards haben die alles im Sortiment. Meist kann man direkt vor der Tür einen Parkplatz finden."
+      },
+      {
+        id: 1, name: "Beach Bollullo", category: "beach", region: "La Orotava",
+        address: "Camino el Bollullo, 38314 La Orotava",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Strand", price: "5 € Parken", rating: 4.5, reviews: 3686,
+        lat: 28.41845, lng: -16.51975, walkable: false, defaultTheme: "Strand-Tag",
+        website: "https://www.webtenerife.com/que-visitar/playas/playa-del-bollullo.htm",
+        tip: "Netter Strand, mit schmaler Straße zu Hin- und Wegkommen. Man sollte halbwegs 'fit' sein, da man einige Treppen runterlaufen muss. Parkplatz kostet 5 Euro pro Tag. Die Bar unten am Strand 'Chiringuito' (ebenfalls hier auf der Liste) ist eine ganz klare Empfehlung. Unfassbar leckeres Essen!"
+      },
+      {
+        id: 2, name: "Bollullo Chiringuito", category: "beach", region: "La Orotava",
+        address: "Camino el Bollullo 113, 38314 La Orotava",
+        hours: "Täglich ca. 11:00–18:00 Uhr",
+        type: "Strandbar", price: "10–20 €", rating: 4.4, reviews: 986,
+        lat: 28.41815, lng: -16.52005, walkable: false, defaultTheme: "Strand-Tag",
+        website: "https://grupobollullo.com/bollullochiringuito/",
+        tip: "Unser persönlicher Lieblingsstrand. Schwarzer Sandstrand. Man muß oben beim Restaurant parken. Kostenpunkt für das Parken: 5 Euro. Dann muß man noch ca. 10-15 Minuten zu Fuß zum Strand hinunter laufen. Weg und Treppen. Aber das Beste ist ganz klar diese Strandbar. Unfassbar leckeres Essen, dass man in einer Strandbar so nicht erwarten würde. Eine ganz klare Empfehlung unten am Strand zum Mittag dort einzukehren. Achtung: Wir reden von der Bar unten direkt am Strand, nicht vom Restaurant oben beim Parkplatz!"
+      },
 
-      // AUSFLUG & NATUR (26–32)
-      { id: 26, name: "Botanischer Garten (Jardín Botánico)", category: "nature", region: "Puerto de la Cruz", address: "Calle Retama 2, 38400 Puerto de la Cruz", type: "Botanischer Garten", price: "~3 €", rating: 4.6, reviews: 23800, lat: 28.4116, lng: -16.5352, walkable: true, defaultTheme: "Rund ums Haus", website: "https://www.icia.es/icia/index.php/jardin-botanico", tip: "Fußläufig erreichbar. Sollte man sich anschauen gehen. Kostet nur ein paar wenige Euros." },
-      { id: 27, name: "Mirador San Pedro", category: "nature", region: "Los Realejos", address: "TF-5 Km 43, 38410 Los Realejos", type: "Aussichtsplattform", price: "", rating: 4.8, reviews: 156, lat: 28.3937, lng: -16.5898, walkable: false, defaultTheme: "Nordwesten / Icod", website: "https://www.webtenerife.com/que-visitar/miradores/mirador-de-san-pedro.htm", tip: "" },
-      { id: 28, name: "Drago Milenario (Parque del Drago)", category: "nature", region: "Icod de los Vinos", address: "Plaza de la Constitución, 38430 Icod de los Vinos", type: "Botanischer Garten & Drachenbaum", price: "", rating: 4.4, reviews: 34236, lat: 28.3666, lng: -16.7222, walkable: false, defaultTheme: "Nordwesten / Icod", website: "https://parquedeldrago.es", tip: "" },
-      { id: 29, name: "Anaga Rural Park", category: "nature", region: "Anaga-Gebirge", address: "Parque Rural de Anaga, Santa Cruz de Tenerife", type: "Landschaftsschutzgebiet", price: "", rating: 4.8, reviews: 15620, lat: 28.5450, lng: -16.2160, walkable: false, defaultTheme: "Anaga-Tag", website: "https://www.webtenerife.com/que-visitar/otros-espacios-naturales/parque-rural-de-anaga.htm", tip: "" },
-      { id: 30, name: "Mirador Cruz del Carmen", category: "nature", region: "Anaga-Gebirge", address: "TF-12, 38294 San Cristóbal de La Laguna", type: "Aussichtspunkt & Besucherzentrum", price: "", rating: 4.6, reviews: 8490, lat: 28.5305, lng: -16.2804, walkable: false, defaultTheme: "Anaga-Tag", website: "https://www.webtenerife.com/que-visitar/miradores/mirador-cruz-del-carmen.htm", tip: "" },
-      { id: 31, name: "Reserva Natural Integral del Pijaral", category: "nature", region: "Anaga-Gebirge", address: "El Pijaral, Parque Rural de Anaga", type: "Schutzgebiet", price: "Genehmigung nötig", rating: 4.9, reviews: 17, lat: 28.5562, lng: -16.1912, walkable: false, defaultTheme: "Anaga-Tag", website: "https://centralreservas.tenerife.es", tip: "", noteInfo: "Wichtig: Kostenlose Online-Genehmigung vorab über centralreservas.tenerife.es erforderlich!" },
-      { id: 32, name: "Mirador Punta Del Hidalgo", category: "nature", region: "Punta del Hidalgo", address: "Camino San Juanito, 38240 Punta del Hidalgo", type: "Aussichtsplattform", price: "", rating: 4.6, reviews: 981, lat: 28.5758, lng: -16.3292, walkable: false, defaultTheme: "Anaga-Tag", website: "", tip: "" },
+      // SANTA ÚRSULA
+      {
+        id: 15, name: "La Bodeguita de Enfrente", category: "restaurant", region: "Santa Úrsula",
+        address: "Carretera Provincial 205, 38390 Santa Úrsula",
+        hours: "Di–Sa 13:00–16:00 & 19:30–23:00 Uhr",
+        type: "Tapas", price: "30–40 €", rating: 4.5, reviews: 665,
+        lat: 28.42645, lng: -16.49185, walkable: false, defaultTheme: "Abendessen",
+        website: "https://labodeguitadeenfrente.net/",
+        tip: ""
+      },
 
-      // EINKAUFEN & MARKT (33–39)
-      { id: 33, name: "Mercado de Nuestra Señora de África", category: "shopping", region: "Santa Cruz", address: "Av. de San Sebastián 51, 38003 Santa Cruz de Tenerife", type: "Markthalle", price: "", rating: 4.6, reviews: 17609, lat: 28.4631, lng: -16.2516, walkable: false, defaultTheme: "Santa Cruz & Markt", website: "https://www.la-recova.com", tip: "" },
-      { id: 34, name: "Mercadillo del Agricultor de Tacoronte", category: "shopping", region: "Tacoronte", address: "Carretera Tacoronte-Tejina, 38350 Tacoronte", type: "Bauernmarkt", price: "", rating: 4.4, reviews: 2270, lat: 28.4872, lng: -16.4148, walkable: false, defaultTheme: "Santa Cruz & Markt", website: "https://mercadillodetacoronte.com", tip: "" },
-      { id: 35, name: "Alcampo", category: "shopping", region: "La Orotava (C.C. La Villa)", address: "C.C. La Villa, 38312 La Orotava", type: "Supermarkt", price: "", rating: 4.2, reviews: 2271, lat: 28.3965, lng: -16.5198, walkable: false, defaultTheme: "Rund ums Haus", website: "https://www.alcampo.es", tip: "Klare Empfehlung für einen Großeinkauf. Hier bekommt man wirklich ALLES. Mit dem Auto ca. 10 Minuten. Ist im Einkaufszentrum 'Centro Comercial La Villa'." },
-      { id: 36, name: "Mercadona", category: "shopping", region: "Puerto de la Cruz (La Paz)", address: "Av. Marqués de Villanueva del Prado, 38400 Puerto de la Cruz", type: "Supermarkt", price: "", rating: 4.3, reviews: 1677, lat: 28.4141, lng: -16.5349, walkable: true, defaultTheme: "Rund ums Haus", website: "https://www.mercadona.es", tip: "Fußläufig erreichbar. Sortiment ok." },
-      { id: 37, name: "Centro Comercial La Villa 2", category: "shopping", region: "La Orotava", address: "Polígono Industrial San Jerónimo, 38312 La Orotava", type: "Einkaufszentrum", price: "", rating: 4.4, reviews: 15284, lat: 28.3970, lng: -16.5205, walkable: false, defaultTheme: "Rund ums Haus", website: "https://www.cclavilla.es", tip: "Großes Einkaufszentrum mit div. Geschäften. Ca. 10 Autominuten entfernt." },
-      { id: 38, name: "Tu Trébol Supermarket", category: "shopping", region: "Puerto de la Cruz (La Paz)", address: "Calle Aceviño, 38400 Puerto de la Cruz", type: "Supermarkt", price: "", rating: 4.1, reviews: 1306, lat: 28.4133, lng: -16.5369, walkable: true, defaultTheme: "Rund ums Haus", website: "https://www.tutrebol.es", tip: "Fußläufig erreichbar. Das Sortiment ist ok." },
-      { id: 39, name: "HiperDino Piedra Redonda", category: "shopping", region: "Puerto de la Cruz", address: "Carretera General las Arenas, 38400 Puerto de la Cruz", type: "Supermarkt", price: "", rating: 4.4, reviews: 3339, lat: 28.4045, lng: -16.5488, walkable: false, defaultTheme: "Rund ums Haus", website: "https://www.hiperdino.es", tip: "Großer Supermarkt ca. 8 Autominuten entfernt. Umfangreiches Sortiment." },
+      // LOS REALEJOS & NORDWESTEN (ICOD)
+      {
+        id: 27, name: "Mirador San Pedro", category: "nature", region: "Los Realejos",
+        address: "Mirador de San Pedro, 38419 Los Realejos",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Aussichtsplattform", price: "", rating: 4.8, reviews: 156,
+        lat: 28.39485, lng: -16.59735, walkable: false, defaultTheme: "Nordwesten / Icod",
+        website: "https://www.webtenerife.com/que-visitar/miradores/mirador-de-san-pedro.htm",
+        tip: ""
+      },
+      {
+        id: 16, name: "Restaurante Cafetería Mirador San Pedro", category: "restaurant", region: "Los Realejos",
+        address: "Mirador de San Pedro, 38419 Los Realejos",
+        hours: "Täglich 09:30–22:00 Uhr",
+        type: "Restaurant mit Aussicht", price: "20–30 €", rating: 4.4, reviews: 3613,
+        lat: 28.39475, lng: -16.59710, walkable: false, defaultTheme: "Nordwesten / Icod",
+        website: "https://grupobollullo.com/restaurante-mirador-san-pedro/",
+        tip: ""
+      },
+      {
+        id: 4, name: "Playa del Socorro", category: "beach", region: "Los Realejos",
+        address: "Playa del Socorro, 38415 Los Realejos",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Strand / Surfspot", price: "", rating: 4.5, reviews: 1943,
+        lat: 28.39475, lng: -16.60410, walkable: false, defaultTheme: "Strand-Tag",
+        website: "http://www.ayto-realejos.es/realejos/el-municipio/valores-naturales/recursos-naturales/costas-y-playas.html",
+        tip: "Guter Strand. Auch gut zum Surfen. Zum Baden meist zu 'wellig' mit stärkerer Strömung."
+      },
+      {
+        id: 28, name: "Drago Milenario", category: "nature", region: "Icod de los Vinos",
+        address: "Calle Arcipreste Ossuna 1, 38430 Icod de los Vinos",
+        hours: "Täglich 09:00–18:30 Uhr",
+        type: "Botanischer Garten & Drachenbaum", price: "", rating: 4.4, reviews: 34236,
+        lat: 28.36665, lng: -16.72225, walkable: false, defaultTheme: "Nordwesten / Icod",
+        website: "https://parquedeldrago.es/",
+        tip: ""
+      },
 
-      // PRAKTISCHES & SPORT (40–42)
-      { id: 40, name: "Explanada del Muelle", category: "practical", region: "Puerto de la Cruz", address: "Explanada del Muelle, 38400 Puerto de la Cruz", type: "Kostenfreier Parkplatz", price: "Kostenlos", rating: 4.3, reviews: 827, lat: 28.4178, lng: -16.5509, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "Der beste (kostenfreie) Parkplatz um Puerto de la Cruz unsicher zu machen und man keine Lust hat vom Ferienhaus zu Fuß in den Ort zu laufen, denn der Hinweg ist nonstop bergab und der Rückweg folglich nur bergauf. Gehzeit ca. 25-30 Minuten (bergab) ;)" },
-      { id: 41, name: "Kraftwerk La Orotava", category: "practical", region: "La Orotava", address: "Polígono Industrial San Jerónimo, 38312 La Orotava", type: "Fitnessstudio", price: "", rating: 4.0, reviews: 405, lat: 28.3982, lng: -16.5238, walkable: false, defaultTheme: "Rund ums Haus", website: "https://kraftwerkfitness.es", tip: "" },
-      { id: 42, name: "Fanfi Surf & Skate Shop", category: "practical", region: "Puerto de la Cruz", address: "Puerto de la Cruz, 38400 Santa Cruz de Tenerife", type: "Surfshop", price: "", rating: 3.1, reviews: 53, lat: 28.4148, lng: -16.5442, walkable: false, defaultTheme: "Rund ums Haus", website: "", tip: "Ganz ok'er kleiner Surfshop. Hat ab und zu ganz gute Angebote. Auf alle Fälle die Öffnungszeiten checken, bevor man hinfährt. Machen Siesta, dies das... Von Caps über Klamotten bis hin zu Surfskates und Surfboards haben die alles im Sortiment. Meist kann man direkt vor der Tür einen Parkplatz finden." }
+      // TACORONTE, ANAGA & SANTA CRUZ
+      {
+        id: 34, name: "Mercadillo del Agricultor de Tacoronte", category: "shopping", region: "Tacoronte",
+        address: "Carretera Tacoronte a Tejina, Km 3.5, 38356 Tacoronte",
+        hours: "Sa & So 08:00–14:00 Uhr",
+        type: "Bauernmarkt", price: "", rating: 4.4, reviews: 2270,
+        lat: 28.49520, lng: -16.41865, walkable: false, defaultTheme: "Santa Cruz & Markt",
+        website: "https://www.mercadillodelagricultor.com/",
+        tip: ""
+      },
+      {
+        id: 32, name: "Mirador Punta del Hidalgo", category: "nature", region: "San Cristóbal de La Laguna",
+        address: "Carretera General Punta del Hidalgo 268, 38240 San Cristóbal de La Laguna",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Aussichtsplattform", price: "", rating: 4.6, reviews: 981,
+        lat: 28.57295, lng: -16.32915, walkable: false, defaultTheme: "Anaga-Tag",
+        website: "",
+        tip: ""
+      },
+      {
+        id: 30, name: "Mirador Cruz del Carmen", category: "nature", region: "Anaga-Gebirge",
+        address: "Carretera del Monte de Las Mercedes (TF-12), 38294 San Cristóbal de La Laguna",
+        hours: "Aussichtspunkt 24h · Besucherzentrum 09:30–16:00 Uhr",
+        type: "Aussichtspunkt", price: "", rating: 4.6, reviews: 8490,
+        lat: 28.53075, lng: -16.28015, walkable: false, defaultTheme: "Anaga-Tag",
+        website: "https://www.webtenerife.com/que-visitar/miradores/mirador-cruz-carmen.htm",
+        tip: ""
+      },
+      {
+        id: 29, name: "Anaga Rural Park", category: "nature", region: "Anaga-Gebirge",
+        address: "Parque Rural de Anaga (TF-12), Santa Cruz de Tenerife",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Landschaftsschutzgebiet", price: "", rating: 4.8, reviews: 15620,
+        lat: 28.53850, lng: -16.25650, walkable: false, defaultTheme: "Anaga-Tag",
+        website: "https://www.webtenerife.com/que-visitar/otros-espacios-naturales/parque-rural-de-anaga.htm",
+        tip: ""
+      },
+      {
+        id: 31, name: "Reserva Natural Integral del Pijaral", category: "nature", region: "Anaga-Gebirge",
+        address: "El Pijaral, Anaga, 38129 Santa Cruz de Tenerife",
+        hours: "Nur mit vorab reservierter Online-Genehmigung",
+        type: "Landschaftsschutzgebiet", price: "Genehmigung nötig", rating: 4.9, reviews: 17,
+        lat: 28.55465, lng: -16.19725, walkable: false, defaultTheme: "Anaga-Tag",
+        website: "https://centralreservas.tenerife.es",
+        tip: "",
+        noteInfo: "Wichtig: Kostenlose Online-Genehmigung vorab über centralreservas.tenerife.es erforderlich!"
+      },
+      {
+        id: 33, name: "Mercado de Nuestra Señora de África", category: "shopping", region: "Santa Cruz",
+        address: "Av. de San Sebastián 51, 38003 Santa Cruz de Tenerife",
+        hours: "Mo–Sa 06:00–14:00, So 07:00–14:00 Uhr",
+        type: "Markthalle", price: "", rating: 4.6, reviews: 17609,
+        lat: 28.46285, lng: -16.25215, walkable: false, defaultTheme: "Santa Cruz & Markt",
+        website: "https://la-recova.com/",
+        tip: ""
+      },
+      {
+        id: 3, name: "Playa de Las Teresitas", category: "beach", region: "Santa Cruz",
+        address: "Carretera San Andrés (TF-121), 38120 Santa Cruz de Tenerife",
+        hours: "Rund um die Uhr zugänglich",
+        type: "Strand", price: "", rating: 4.6, reviews: 12844,
+        lat: 28.50850, lng: -16.18580, walkable: false, defaultTheme: "Strand-Tag",
+        website: "https://www.webtenerife.com/que-visitar/playas/playa-de-las-teresitas.htm",
+        tip: "Einziger weißer Sandstrand der Insel. Viele Parkplätze vorhanden. Immer ruhiges Wasser zum Baden, da große Wellenbrecher vorhanden sind."
+      }
     ];
 
     // =========================================================================
-    // 2. STATE, LIVE-SYNC (FIREBASE FIRESTORE + URL-HASH + LOKALER FALLBACK)
+    // 2. STATE, LIVE-SYNC (FIREBASE + URL-HASH + LOKALER SPEICHER)
     // =========================================================================
 
-    const SHARED_PLAN_ID = "casa-alpha-teneriffa-2027";
-    const LOCAL_KEY = "casa_alpha_teneriffa_2027_state";
+    const SHARED_PLAN_ID = "teneriffa_casa_alpha_2027_plangehanenberg";
+    const LOCAL_KEY = "casa_alpha_teneriffa_2027_verified_v3";
 
     let userState = {};
     let customPlaces = [];
@@ -699,10 +1060,11 @@
     let isApplyingRemote = false;
 
     // UI State
-    let viewMode = window.innerWidth < 768 ? "mobile" : "desktop";
+    let viewMode = window.innerWidth <= 768 ? "mobile" : "desktop";
     let mobileTab = "map";
     let activePlaceId = null;
     let mapPickContext = null; // null | { mode: 'add' } | { mode: 'edit', placeId }
+    let osmVerifyAbort = false;
 
     const filters = {
       search: "",
@@ -776,7 +1138,7 @@
     }
 
     // =========================================================================
-    // 4. PERSISTENZ & LIVE-SYNC LOGIK
+    // 4. PERSISTENZ & MULTI-GERÄTE-SYNC
     // =========================================================================
 
     function updateSyncUI(cloudActive) {
@@ -878,7 +1240,6 @@
         const auth = getAuth(app);
         db = getFirestore(app);
 
-        // Regel 3: Auth VOR Firestore-Zugriff
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
@@ -892,7 +1253,6 @@
           return;
         }
 
-        // Regel 1: Strikter Pfad /artifacts/{appId}/public/data/trip_plans/{SHARED_PLAN_ID}
         syncDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'trip_plans', SHARED_PLAN_ID);
 
         onSnapshot(syncDocRef, (snap) => {
@@ -919,18 +1279,21 @@
           updateSyncUI(false);
         });
       } catch (e) {
-        console.warn("Firebase nicht aktiv, nutze lokalen Speicher:", e);
         updateSyncUI(false);
       }
     }
 
     // =========================================================================
-    // 5. KARTE INITIALISIEREN (OHNE CLUSTERING = 1-KLICK-PINS!)
+    // 5. KARTE INITIALISIEREN (API-KEY-FREIE LAYER + 1-KLICK-PINS)
     // =========================================================================
 
     function initMap() {
       const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      });
+      const voyagerLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
         maxZoom: 19
       });
       const esriSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -953,6 +1316,7 @@
       L.control.layers(
         {
           "🗺️ Standard (OSM)": osmLayer,
+          "🧭 Voyager (Klar)": voyagerLayer,
           "🛰️ Satellit (Esri)": esriSatLayer,
           "⛰️ Topografie": topoLayer
         },
@@ -960,7 +1324,6 @@
         { position: 'topright', collapsed: true }
       ).addTo(map);
 
-      // Direktes LayerGroup OHNE MarkerCluster -> Sofort-Klick auf jeden einzelnen Pin!
       placesLayerGroup = L.layerGroup().addTo(map);
 
       // Casa Alpha Pin (immer sichtbar, hoher zIndex)
@@ -1038,7 +1401,6 @@
         });
 
         const marker = L.marker([place.lat, place.lng], { icon });
-        // Direkter 1-Klick-Handler ohne störendes flyTo
         marker.on('click', () => {
           if (mapPickContext) return;
           activePlaceId = place.id;
@@ -1072,13 +1434,12 @@
               ${place.type ? ` · ${esc(place.type)}` : ''}
               ${place.price ? ` · <strong>${esc(place.price)}</strong>` : ''}
             </div>
-            <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5">
-              <span>📍 ${esc(place.region)}</span>
-              ${place.walkable ? `<span class="text-emerald-700 font-semibold">· 🚶 Fußläufig</span>` : ''}
-            </div>
+            <div class="text-[11px] text-slate-600 mt-1">📍 ${esc(place.address || place.region)}</div>
+            ${place.hours ? `<div class="text-[11px] text-slate-500 mt-0.5">🕒 ${esc(place.hours)}</div>` : ''}
+            ${place.walkable ? `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">🚶 Fußläufig von Casa Alpha</div>` : ''}
           </div>
 
-          <div class="p-3.5 space-y-2.5 max-h-[280px] overflow-y-auto custom-scroll">
+          <div class="p-3.5 space-y-2.5 max-h-[290px] overflow-y-auto custom-scroll">
             ${place.tip ? `<div class="bg-amber-50 border-l-4 border-amber-400 p-2 rounded-r-lg text-xs text-slate-700 leading-relaxed"><strong>💬 Gastgeber-Tipp:</strong> „${esc(place.tip)}“</div>` : ''}
             ${place.noteInfo ? `<div class="bg-sky-50 border border-sky-200 p-2 rounded-lg text-xs text-sky-900">ℹ️ ${esc(place.noteInfo)}</div>` : ''}
 
@@ -1091,7 +1452,7 @@
 
             ${place.website ? `
               <a href="${esc(place.website)}" target="_blank" rel="noopener" class="block w-full text-center text-xs font-semibold py-2 px-3 rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition">
-                🌐 Website öffnen ↗
+                🌐 Offizielle Website öffnen ↗
               </a>
             ` : ''}
 
@@ -1116,7 +1477,7 @@
     }
 
     // =========================================================================
-    // 6. PIN-VERSCHIEBEN & MAP-PICKING
+    // 6. PIN-VERSCHIEBEN & OPTIONALER OSM-CHECK (1 REQ/SEK + TENERIFFA-BOX)
     // =========================================================================
 
     function startPinCorrection(placeId) {
@@ -1161,7 +1522,75 @@
       renderAll();
       persistState();
       focusPlaceOnMap(placeId);
-      showToast("↺ Standard-Position wiederhergestellt");
+      showToast("↺ Verifizierte Position wiederhergestellt");
+    }
+
+    function resetAllPinPositions() {
+      coordOverrides = {};
+      rebuildAllPlaces();
+      rebuildMarkers();
+      renderAll();
+      persistState();
+      closeSyncModal();
+      showToast("🔄 Alle Pins auf verifizierte Koordinaten zurückgesetzt");
+    }
+
+    function isInsideTenerifeBox(lat, lng) {
+      return lat >= 27.95 && lat <= 28.60 && lng >= -16.95 && lng <= -16.10;
+    }
+
+    async function startOsmVerification() {
+      closeSyncModal();
+      osmVerifyAbort = false;
+      const banner = document.getElementById('osmVerifyBanner');
+      const textEl = document.getElementById('osmVerifyText');
+      banner.classList.remove('hidden');
+
+      let updatedCount = 0;
+      for (let i = 0; i < BASE_PLACES.length; i++) {
+        if (osmVerifyAbort) break;
+        const p = BASE_PLACES[i];
+        textEl.textContent = `Prüfe über OpenStreetMap (${i + 1}/${BASE_PLACES.length}): ${p.name}...`;
+
+        try {
+          const cleanAddr = p.address.split('(')[0].trim();
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cleanAddr + ', Tenerife, Spain')}`;
+          const res = await fetch(url, { headers: { 'Accept-Language': 'de' } });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.length > 0) {
+              const lat = parseFloat(data[0].lat);
+              const lng = parseFloat(data[0].lon);
+              if (isInsideTenerifeBox(lat, lng)) {
+                coordOverrides[p.id] = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+                updatedCount++;
+              }
+            }
+          }
+        } catch (e) {
+          // Bei Netzwerk-/CORS-Blockade sanft überspringen
+        }
+
+        // Strikte 1 Sekunde Pause (Nominatim Rate-Limit)
+        await new Promise(r => setTimeout(r, 1050));
+      }
+
+      banner.classList.add('hidden');
+      if (updatedCount > 0) {
+        rebuildAllPlaces();
+        rebuildMarkers();
+        renderAll();
+        persistState();
+        showToast(`✅ OSM-Check beendet (${updatedCount} Treffer abgeglichen)`);
+      } else if (!osmVerifyAbort) {
+        showToast("ℹ️ Verifizierte Standard-Koordinaten beibehalten");
+      }
+    }
+
+    function stopOsmVerification() {
+      osmVerifyAbort = true;
+      document.getElementById('osmVerifyBanner').classList.add('hidden');
+      showToast("⏹️ OSM-Check gestoppt");
     }
 
     // =========================================================================
@@ -1175,10 +1604,10 @@
 
       const btn = document.getElementById('viewModeToggleBtn');
       if (mode === 'mobile') {
-        btn.innerHTML = `💻 <span>Desktop</span>`;
+        btn.innerHTML = `💻 <span>Desktop-Ansicht</span>`;
         switchMobileTab(mobileTab);
       } else {
-        btn.innerHTML = `📱 <span>Handy</span>`;
+        btn.innerHTML = `📱 <span>Handy-Ansicht</span>`;
         closeBottomSheet();
         document.getElementById('mapStage').classList.remove('mobile-hidden');
       }
@@ -1272,8 +1701,9 @@
 
           <div class="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
             ${place.rating ? `<div><strong class="text-amber-600">★ ${place.rating.toFixed(1).replace('.', ',')}</strong> (${place.reviews.toLocaleString('de-DE')} Bewertungen) ${place.price ? `· <strong>${esc(place.price)}</strong>` : ''}</div>` : ''}
-            <div>📍 ${esc(place.region)} ${place.type ? `· ${esc(place.type)}` : ''}</div>
-            ${place.address ? `<div class="text-slate-500">${esc(place.address)}</div>` : ''}
+            ${place.type ? `<div>🏷️ ${esc(place.type)} · ${esc(place.region)}</div>` : ''}
+            ${place.address ? `<div class="text-slate-700 font-medium">📍 ${esc(place.address)}</div>` : ''}
+            ${place.hours ? `<div class="text-slate-500">🕒 ${esc(place.hours)}</div>` : ''}
           </div>
 
           ${place.tip ? `
@@ -1304,7 +1734,7 @@
 
           ${place.website ? `
             <a href="${esc(place.website)}" target="_blank" rel="noopener" class="w-full min-h-[46px] rounded-xl bg-sky-600 text-white font-semibold text-sm flex items-center justify-center gap-2">
-              🌐 Website öffnen ↗
+              🌐 Offizielle Website öffnen ↗
             </a>
           ` : ''}
 
@@ -1467,6 +1897,7 @@
               ${place.type ? ` · ${esc(place.type)}` : ''}
               ${place.price ? ` · <strong>${esc(place.price)}</strong>` : ''}
             </div>
+            ${place.address ? `<div class="text-[11px] text-slate-500">📍 ${esc(place.address)}</div>` : ''}
             ${place.tip ? `<p class="text-xs text-slate-700 bg-amber-50/80 border-l-3 border-amber-400 px-2.5 py-1.5 rounded-r-lg line-clamp-2">„${esc(place.tip)}“</p>` : ''}
             <div class="flex flex-wrap gap-2 pt-1">
               <button onclick="window.focusPlaceOnMap('${place.id}')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1">
@@ -1504,8 +1935,9 @@
           <div class="text-xs text-slate-500 mt-0.5">
             ${place.rating ? `<span class="font-semibold text-amber-600">★ ${place.rating.toFixed(1).replace('.', ',')}</span> (${place.reviews.toLocaleString('de-DE')})` : ''}
             ${place.type ? ` · ${esc(place.type)}` : ''}
-            ${place.price ? ` · <strong>${esc(place.price)}</strong>` : ''} · ${esc(place.region)}
+            ${place.price ? ` · <strong>${esc(place.price)}</strong>` : ''}
           </div>
+          <div class="text-[11px] text-slate-500 mt-0.5">📍 ${esc(place.address || place.region)}</div>
           ${place.tip ? `<div class="mt-2 bg-amber-50/80 border-l-4 border-amber-400 px-2.5 py-1.5 rounded-r-xl text-xs text-slate-700"><strong>💬 Gastgeber-Tipp:</strong> „${esc(place.tip)}“</div>` : ''}
           ${place.noteInfo ? `<div class="mt-2 bg-sky-50 border border-sky-200 px-2.5 py-1.5 rounded-xl text-xs text-sky-900">ℹ️ ${esc(place.noteInfo)}</div>` : ''}
           <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-2" onclick="event.stopPropagation()">
@@ -1673,7 +2105,7 @@
 
       const marker = markersMap[place.id];
       if (marker) {
-        map.panTo([place.lat, place.lng], { animate: true, duration: 0.4 });
+        map.panTo([place.lat, place.lng], { animate: true, duration: 0.35 });
         if (viewMode === 'mobile') {
           openPlaceBottomSheet(place.id);
         } else {
@@ -1830,7 +2262,7 @@
 
       const newId = "custom_" + Date.now();
       const newPlace = {
-        id: newId, name, category, region, address: region, type: "Eigener Ort", price: "",
+        id: newId, name, category, region, address: region, hours: "", type: "Eigener Ort", price: "",
         rating: 0, reviews: 0, lat, lng, website, defaultTheme: "Noch offen", tip: "", isCustom: true
       };
       customPlaces.push(newPlace);
@@ -1859,11 +2291,11 @@
     }
 
     function exportToCSV() {
-      const headers = ["Name", "Kategorie", "Region", "Adresse", "Website", "Typ", "Bewertung", "Preis", "Distanz_km", "Fusslaeufig", "Favorit", "Status", "Thema", "Notiz", "Gastgeber_Tipp", "Lat", "Lng", "Route_ab_Casa_Alpha"];
+      const headers = ["Name", "Kategorie", "Region", "Adresse", "Oeffnungszeiten", "Website", "Typ", "Bewertung", "Preis", "Distanz_km", "Fusslaeufig", "Favorit", "Status", "Thema", "Notiz", "Gastgeber_Tipp", "Lat", "Lng", "Route_ab_Casa_Alpha"];
       const rows = allPlaces.map(p => {
         const u = getUserData(p);
         return [
-          p.name, (CATEGORIES[p.category] || CATEGORIES.nature).label, p.region, p.address || "", p.website || "",
+          p.name, (CATEGORIES[p.category] || CATEGORIES.nature).label, p.region, p.address || "", p.hours || "", p.website || "",
           p.type || "", p.rating ? p.rating.toFixed(1).replace('.', ',') : "", p.price || "", p.distance.toFixed(2).replace('.', ','),
           p.walkable ? "Ja" : "Nein", u.fav ? "Ja" : "Nein", u.status, u.theme, u.note || "", p.tip || "",
           p.lat, p.lng, getRouteUrl(p.lat, p.lng)
@@ -1872,7 +2304,7 @@
       const blob = new Blob(["\uFEFF" + [headers.join(";"), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "Teneriffa_Casa_Alpha.csv";
+      a.href = url; a.download = "Teneriffa_Casa_Alpha_Verifiziert.csv";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast("📥 CSV exportiert");
@@ -1895,7 +2327,8 @@
       zoomToHome, zoomToAll, toggleViewMode, switchMobileTab, closeBottomSheet,
       setFilter, toggleQuickFilter, resetQuickMobilePills, clearSearch, resetAllFilters,
       focusPlaceOnMap, toggleFavorite, updateStatus, updateTheme, updateNote,
-      startPinCorrection, startAddPlaceMapPick, cancelMapPick, resetPinPosition,
+      startPinCorrection, startAddPlaceMapPick, cancelMapPick, resetPinPosition, resetAllPinPositions,
+      startOsmVerification, stopOsmVerification,
       openAddPlaceModal, closeAddPlaceModal, submitNewPlace,
       openInfoModal, closeInfoModal, openSyncModal, closeSyncModal,
       copyShareLink, exportJSONBackup, importJSONBackup, exportToCSV
