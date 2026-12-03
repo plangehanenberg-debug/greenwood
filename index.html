@@ -2,25 +2,45 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LZK-Quest: Overworld &amp; Olympus · Buch S. 285–292 (Klasse 6)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LZK-Quest: Overworld &amp; Olympus · Englisch Klasse 6</title>
+
+  <!-- Mobile Web-App & Tablet Home-Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LZK-Quest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Interaktiver Englisch-Trainer Klasse 6 (Schulbuch S. 285–292) mit Stadtplan-Navi, Verben-Blitz, Reading & Writing Coach." />
+
+  <!-- Embedded SVG Favicon (Goldener Olymp-Schild & Smaragd-Kristall) -->
+  <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3ClinearGradient id='em' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%23059669'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)'/%3E%3Cpath d='M64 16 L104 30 V62 C104 89 86 107 64 115 C42 107 24 89 24 62 V30 Z' fill='%231e293b' stroke='url(%23gold)' stroke-width='6'/%3E%3Cpolygon points='64,34 86,56 64,88 42,56' fill='url(%23em)' stroke='%23a7f3d0' stroke-width='3'/%3E%3Cpolygon points='64,42 76,56 64,76 52,56' fill='%236ee7b7' opacity='0.75'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="app-manifest-link" rel="manifest" href="" />
+
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --surface: #ffffff;
       --surface-2: #f8fafc;
+      --surface-3: #f1f5f9;
       --obsidian: #0f172a;
       --obsidian-2: #1e293b;
+      --obsidian-3: #334155;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --text: #0f172a;
       --text-muted: #475569;
       --emerald: #10b981;
+      --emerald-hover: #059669;
       --emerald-dark: #065f46;
       --emerald-soft: #ecfdf5;
       --diamond: #0ea5e9;
+      --diamond-hover: #0284c7;
       --diamond-dark: #0369a1;
       --diamond-soft: #f0f9ff;
       --gold: #f59e0b;
+      --gold-hover: #d97706;
       --gold-dark: #92400e;
       --gold-soft: #fffbeb;
       --rose: #f43f5e;
@@ -28,38 +48,60 @@
       --rose-soft: #fff1f2;
       --purple: #8b5cf6;
       --purple-soft: #f5f3ff;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.12);
+      --touch-min: 48px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      min-height: 100dvh;
     }
 
-    /* Top Header & Tab Bar */
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Prevent double-tap zoom on interactive touch elements */
+    button, .btn, .nav-btn, .pill, .choice-btn, .word-chip, .blank-slot, .mode-opt, label, select, input, textarea, .bldg-group {
+      touch-action: manipulation;
+    }
+
+    /* ==================== TOPBAR & NAVIGATION ==================== */
     .topbar {
-      background: linear-gradient(135deg, var(--obsidian) 0%, var(--obsidian-2) 100%);
+      background: linear-gradient(135deg, var(--obsidian) 0%, var(--obsidian-2) 65%, #064e3b 100%);
       color: #f8fafc;
       border-bottom: 3px solid var(--gold);
       position: sticky;
       top: 0;
-      z-index: 60;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+      z-index: 80;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.24);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .topbar-inner {
-      max-width: 1220px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 10px 16px 0;
+      padding: 12px 18px 0;
     }
 
     .brand-row {
@@ -67,41 +109,43 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
+      gap: 12px;
+      padding-bottom: 12px;
     }
 
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--emerald), var(--diamond));
+    .brand-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
       display: grid;
       place-items: center;
-      font-size: 1.25rem;
-      border: 2px solid var(--gold);
       flex-shrink: 0;
     }
 
     .brand-title {
       font-weight: 800;
-      font-size: 1.06rem;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
       color: #ffffff;
       line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 0.76rem;
-      color: #94a3b8;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-top: 2px;
     }
 
-    .hud-pills {
+    .hud-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -109,45 +153,81 @@
     }
 
     .hud-pill {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 4px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #f8fafc;
+      min-height: 38px;
     }
 
     .hud-pill.gold {
-      background: rgba(245, 158, 11, 0.2);
+      background: rgba(245, 158, 11, 0.22);
       border-color: var(--gold);
       color: #fde68a;
     }
 
+    .btn-fullscreen {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      background: rgba(14, 165, 233, 0.22);
+      color: #e0f2fe;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-fullscreen:hover {
+      background: rgba(14, 165, 233, 0.36);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    .btn-fullscreen.is-fs {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+
     .nav-tabs {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
+      padding-bottom: 0;
     }
     .nav-tabs::-webkit-scrollbar { display: none; }
 
     .nav-btn {
-      padding: 10px 13px;
+      min-height: var(--touch-min);
+      padding: 10px 16px;
       border: none;
-      border-radius: 10px 10px 0 0;
-      background: transparent;
+      border-radius: 14px 14px 0 0;
+      background: rgba(255, 255, 255, 0.05);
       color: #cbd5e1;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
       border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
 
@@ -155,14 +235,15 @@
       background: var(--bg);
       color: var(--obsidian);
       border-bottom-color: var(--emerald);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.12);
     }
 
-    /* Main Container */
+    /* ==================== MAIN CONTAINER & LAYOUT ==================== */
     main {
-      max-width: 1180px;
+      max-width: 1260px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px 16px 60px;
+      padding: 22px 18px 80px;
       flex: 1;
     }
 
@@ -170,160 +251,195 @@
     .tab-panel.active { display: block; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
     }
 
     .hero-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #064e3b 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #065f46 100%);
       color: #ffffff;
       border: 2px solid #334155;
-      border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 20px;
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
     }
 
-    /* Split layout for City Map so no scrolling is needed */
+    /* Tablet Landscape Split Layout for City Map */
     .map-split {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 16px;
+      grid-template-columns: 1.22fr 0.98fr;
+      gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 920px) {
-      .map-split { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .map-split {
+        grid-template-columns: 1fr;
+      }
     }
 
     .section-title {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
+      letter-spacing: -0.015em;
       color: var(--text);
       margin-bottom: 4px;
     }
 
     .section-sub {
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-bottom: 14px;
+      font-size: 0.94rem;
+      margin-bottom: 16px;
     }
 
-    /* Buttons */
+    /* ==================== TOUCH-FRIENDLY BUTTONS (>= 48px) ==================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 10px 15px;
-      border-radius: var(--radius-sm);
+      gap: 8px;
+      min-height: var(--touch-min);
+      min-width: var(--touch-min);
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.94rem;
       cursor: pointer;
       border: 1.5px solid transparent;
-      transition: all 0.14s ease;
-      min-height: 40px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
     .btn-emerald { background: var(--emerald); color: #ffffff; }
-    .btn-emerald:hover:not(:disabled) { background: #059669; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-hover); }
 
     .btn-diamond { background: var(--diamond); color: #ffffff; }
-    .btn-diamond:hover:not(:disabled) { background: #0284c7; }
+    .btn-diamond:hover:not(:disabled) { background: var(--diamond-hover); }
 
     .btn-gold { background: var(--gold); color: #0f172a; }
-    .btn-gold:hover:not(:disabled) { background: #d97706; color: #ffffff; }
+    .btn-gold:hover:not(:disabled) { background: var(--gold-hover); color: #ffffff; }
 
-    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
     .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
 
     .btn-danger { background: var(--rose-soft); color: var(--rose-dark); border-color: #fecdd3; }
     .btn-danger:hover:not(:disabled) { background: #ffe4e6; }
 
-    .btn-sm { padding: 6px 12px; font-size: 0.83rem; min-height: 34px; }
-    .btn-icon { padding: 5px 10px; min-height: 32px; font-size: 0.84rem; }
+    .btn-sm {
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 0.87rem;
+    }
+
+    .btn-icon {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+    }
 
     .speech-hidden { display: none !important; }
 
     /* Mode Switcher (Click +2 XP vs Type +10 XP) */
     .mode-switch {
       display: inline-flex;
-      background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      background: var(--surface-3);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
       padding: 4px;
-      gap: 4px;
+      gap: 6px;
     }
 
     .mode-opt {
-      padding: 7px 12px;
-      border-radius: 9px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
       border: none;
       background: transparent;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
-    .mode-opt.active-click { background: var(--diamond); color: #ffffff; }
-    .mode-opt.active-type { background: var(--gold); color: #0f172a; }
+    .mode-opt.active-click {
+      background: var(--diamond);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+    }
+    .mode-opt.active-type {
+      background: var(--gold);
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    }
 
-    /* Pills */
+    /* Filter Pills (>= 48px height, generous gap) */
     .pill-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 9px;
+      margin-bottom: 16px;
     }
 
     .pill {
-      padding: 6px 12px;
+      min-height: var(--touch-min);
+      padding: 10px 16px;
       border-radius: 999px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-strong);
       background: var(--surface);
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.88rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.14s ease;
     }
 
     .pill:hover { border-color: var(--diamond); color: var(--diamond-dark); }
-    .pill.active { background: var(--diamond-soft); border-color: var(--diamond); color: var(--diamond-dark); }
+    .pill.active {
+      background: var(--diamond-soft);
+      border-color: var(--diamond);
+      color: var(--diamond-dark);
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.15);
+    }
 
     /* Badges & Progress */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.77rem;
+      font-size: 0.8rem;
       font-weight: 800;
     }
     .badge-emerald { background: var(--emerald-soft); color: var(--emerald-dark); }
@@ -334,7 +450,7 @@
 
     .progress-track {
       width: 100%;
-      height: 10px;
+      height: 12px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
@@ -344,43 +460,45 @@
       height: 100%;
       background: linear-gradient(90deg, var(--emerald), var(--diamond));
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.35s ease;
     }
 
-    .progress-fill.gold { background: linear-gradient(90deg, var(--gold), #fbbf24); }
+    .progress-fill.gold { background: linear-gradient(90deg, var(--gold), #fde047); }
 
     /* Exercise Box */
     .exercise-box {
       background: var(--surface-2);
       border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
     }
 
     .prompt-text {
-      font-size: 1.14rem;
+      font-size: 1.18rem;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       line-height: 1.65;
     }
 
     .choice-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
     .choice-btn {
-      padding: 12px 14px;
+      min-height: 54px;
+      padding: 13px 16px;
       background: #ffffff;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.96rem;
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
       transition: all 0.13s ease;
       text-align: center;
     }
@@ -394,25 +512,40 @@
     .choice-btn.is-correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald-dark); }
     .choice-btn.is-wrong { border-color: var(--rose); background: var(--rose-soft); color: var(--rose-dark); }
 
+    /* 16px font-size prevents automatic iOS/iPadOS zoom when focusing inputs */
     input[type="text"], textarea, select {
       font-family: inherit;
-      font-size: 0.96rem;
-      padding: 10px 13px;
-      border: 2px solid var(--border);
-      border-radius: var(--radius-sm);
+      font-size: 16px;
+      min-height: var(--touch-min);
+      padding: 11px 14px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
       background: #ffffff;
       color: var(--text);
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--diamond); }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--diamond);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     /* Feedback */
     .feedback {
-      margin-top: 14px;
-      padding: 12px 15px;
-      border-radius: var(--radius-sm);
-      font-size: 0.91rem;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
       display: none;
+      line-height: 1.55;
     }
     .feedback.show { display: block; }
     .feedback.correct { background: var(--emerald-soft); border: 1.5px solid #a7f3d0; color: var(--emerald-dark); }
@@ -423,40 +556,41 @@
     .typo-diff {
       display: inline-block;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.98rem;
+      font-size: 1.02rem;
       background: #ffffff;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid #fcd34d;
+      padding: 5px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #fcd34d;
       margin-top: 6px;
       letter-spacing: 1px;
     }
 
-    /* Cloze / Story Blanks & Compact Chip Bank */
+    /* Cloze / Story Blanks & Tablet-Optimized Chip Bank */
     .story-box {
       background: #ffffff;
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 1.02rem;
-      line-height: 2.1;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      font-size: 1.06rem;
+      line-height: 2.25;
     }
 
     .blank-slot {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 92px;
-      padding: 1px 10px;
-      margin: 0 3px;
+      min-width: 104px;
+      min-height: 40px;
+      padding: 2px 12px;
+      margin: 2px 4px;
       border: 2px dashed var(--diamond);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--diamond-soft);
       color: var(--diamond-dark);
       font-weight: 800;
       cursor: pointer;
       vertical-align: middle;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .blank-slot.active-slot {
@@ -464,7 +598,7 @@
       border-color: var(--gold);
       background: var(--gold-soft);
       color: var(--gold-dark);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
     }
 
     .blank-slot.is-correct { border-style: solid; border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald-dark); }
@@ -472,13 +606,14 @@
 
     .blank-input {
       display: inline-block;
-      width: 124px;
-      padding: 2px 8px;
-      margin: 0 3px;
-      font-size: 0.93rem;
+      width: 142px;
+      min-height: 42px;
+      padding: 4px 10px;
+      margin: 2px 4px;
+      font-size: 16px;
       font-weight: 700;
       border: 2px solid var(--gold);
-      border-radius: 8px;
+      border-radius: 10px;
       text-align: center;
     }
     .blank-input.is-correct { border-color: var(--emerald); background: var(--emerald-soft); color: var(--emerald-dark); }
@@ -489,23 +624,25 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 10px 12px;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px 14px;
       background: var(--surface-2);
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1.5px dashed var(--diamond);
     }
 
     .word-chip {
-      padding: 7px 14px;
+      min-height: var(--touch-min);
+      padding: 10px 18px;
       background: #ffffff;
       border: 2px solid var(--diamond);
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.89rem;
+      font-size: 0.94rem;
       color: var(--diamond-dark);
       cursor: pointer;
+      box-shadow: var(--shadow-sm);
       transition: all 0.13s ease;
     }
     .word-chip:hover { background: var(--diamond); color: #ffffff; }
@@ -514,11 +651,12 @@
     details.rule-box {
       background: var(--gold-soft);
       border: 1.5px solid #fde68a;
-      border-radius: 12px;
-      padding: 11px 15px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
     }
     details.rule-box summary {
+      min-height: 36px;
       font-weight: 800;
       color: var(--gold-dark);
       cursor: pointer;
@@ -529,24 +667,25 @@
     }
     .rule-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 10px;
-      margin-top: 10px;
-      font-size: 0.87rem;
+      margin-top: 12px;
+      font-size: 0.9rem;
     }
     .rule-item {
       background: #ffffff;
-      padding: 9px 11px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid #fde68a;
     }
 
     /* Map SVG */
     .map-container {
       background: #dcfce7;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
       overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
     #olympus-map {
       width: 100%;
@@ -555,10 +694,10 @@
       user-select: none;
     }
     .bldg-group { cursor: pointer; }
-    .bldg-group:hover .bldg-rect { filter: brightness(0.95); stroke: var(--diamond); stroke-width: 3; }
-    .bldg-group.hl-target .bldg-rect { stroke: var(--gold); stroke-width: 4; }
-    .bldg-group.hl-correct .bldg-rect { stroke: var(--emerald); stroke-width: 4; fill: #d1fae5 !important; }
-    .bldg-group.hl-wrong .bldg-rect { stroke: var(--rose); stroke-width: 4; fill: #ffe4e6 !important; }
+    .bldg-group:hover .bldg-rect { filter: brightness(0.95); stroke: var(--diamond); stroke-width: 3.5; }
+    .bldg-group.hl-target .bldg-rect { stroke: var(--gold); stroke-width: 4.5; }
+    .bldg-group.hl-correct .bldg-rect { stroke: var(--emerald); stroke-width: 4.5; fill: #d1fae5 !important; }
+    .bldg-group.hl-wrong .bldg-rect { stroke: var(--rose); stroke-width: 4.5; fill: #ffe4e6 !important; }
 
     .route-glow {
       fill: none;
@@ -575,22 +714,22 @@
     .rc-line {
       display: flex;
       gap: 12px;
-      padding: 4px 6px;
-      border-radius: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
       align-items: baseline;
     }
     .rc-line-num {
-      min-width: 24px;
+      min-width: 26px;
       font-family: ui-monospace, monospace;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #94a3b8;
       user-select: none;
       text-align: right;
     }
     .rc-sentence {
-      padding: 2px 4px;
-      border-radius: 5px;
+      padding: 4px 6px;
+      border-radius: 6px;
       transition: background 0.14s ease;
     }
     .marker-active .rc-sentence { cursor: pointer; }
@@ -598,42 +737,43 @@
     .rc-sentence.highlighted { background: #fde047; font-weight: 600; }
 
     /* Sample Text Highlighting */
-    .hl-past { background: #dbeafe; color: #1e40af; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
-    .hl-conn { background: #fef3c7; color: #92400e; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .hl-past { background: #dbeafe; color: #1e40af; padding: 2px 5px; border-radius: 5px; font-weight: 700; }
+    .hl-conn { background: #fef3c7; color: #92400e; padding: 2px 5px; border-radius: 5px; font-weight: 700; }
 
     /* Verbs Checklist Table */
     .verb-table-wrap {
-      max-height: 370px;
+      max-height: 400px;
       overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-top: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      margin-top: 14px;
       background: #ffffff;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: var(--surface-2); position: sticky; top: 0; font-weight: 800; z-index: 2; }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(3px);
       display: none;
       place-items: center;
-      padding: 16px;
+      padding: 18px;
       z-index: 200;
     }
     .modal-backdrop.open { display: grid; }
     .modal-box {
       background: #ffffff;
-      border-radius: 18px;
-      max-width: 640px;
+      border-radius: var(--radius-xl);
+      max-width: 660px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.38);
     }
 
     /* Confetti */
@@ -650,10 +790,18 @@
       to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
 
-    @media (max-width: 640px) {
-      .brand-title { font-size: 0.96rem; }
-      .card { padding: 15px; }
-      .exercise-box { padding: 14px; }
+    /* Tablet Portrait & Mobile Refinements */
+    @media (max-width: 820px) {
+      .topbar-inner { padding: 10px 12px 0; }
+      main { padding: 16px 12px 72px; }
+      .card { padding: 18px; }
+      .hero-card { padding: 20px; }
+      .choice-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .brand-title { font-size: 0.98rem; }
+      .choice-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -663,27 +811,39 @@
   <div class="topbar-inner">
     <div class="brand-row">
       <div class="brand-left">
-        <div class="brand-badge">⚔️</div>
+        <!-- Custom SVG Emblem: Goldener Olymp-Schild mit Smaragd-Kristall -->
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <path d="M64 12 L108 28 V62 C108 92 88 111 64 120 C40 111 20 92 20 62 V28 Z" fill="#1e293b" stroke="#fbbf24" stroke-width="8"/>
+            <polygon points="64,32 88,56 64,90 40,56" fill="#10b981" stroke="#a7f3d0" stroke-width="4"/>
+            <polygon points="64,42 76,56 64,76 52,56" fill="#6ee7b7" opacity="0.8"/>
+          </svg>
+        </div>
         <div>
           <div class="brand-title">LZK-Quest: Overworld &amp; Olympus · Buch S. 285–292</div>
           <div class="brand-sub">Englisch 6. Klasse Gymnasium · Klick = +2 XP · Tippen = +10 XP (5×!)</div>
         </div>
       </div>
-      <div class="hud-pills">
+
+      <div class="hud-actions">
         <span class="hud-pill gold" id="hud-rank">🪵 Lv.1 Wooden Sword Rookie</span>
         <span class="hud-pill" id="hud-xp">⭐ 0 XP</span>
         <span class="hud-pill" id="hud-streak">🔥 1 Tag</span>
+        <button type="button" class="btn-fullscreen" id="btn-fullscreen" aria-label="Vollbildmodus umschalten">
+          <span id="fs-icon">⛶</span>
+          <span id="fs-label">Vollbild</span>
+        </button>
       </div>
     </div>
 
     <nav class="nav-tabs" id="main-nav">
-      <button class="nav-btn active" data-tab="dashboard">🏰 Quest-Dashboard</button>
-      <button class="nav-btn" data-tab="verbs">⚡ Verben &amp; Buch S. 285–292</button>
-      <button class="nav-btn" data-tab="past">⏱️ Simple Past</button>
-      <button class="nav-btn" data-tab="someany">🧩 some, any &amp; Co.</button>
-      <button class="nav-btn" data-tab="directions">🗺️ Stadtplan-Navi</button>
-      <button class="nav-btn" data-tab="reading">📖 Reading Comp.</button>
-      <button class="nav-btn" data-tab="writing">✍️ Writing Coach</button>
+      <button type="button" class="nav-btn active" data-tab="dashboard">🏰 Quest-Dashboard</button>
+      <button type="button" class="nav-btn" data-tab="verbs">⚡ Verben &amp; Buch S. 285–292</button>
+      <button type="button" class="nav-btn" data-tab="past">⏱️ Simple Past</button>
+      <button type="button" class="nav-btn" data-tab="someany">🧩 some, any &amp; Co.</button>
+      <button type="button" class="nav-btn" data-tab="directions">🗺️ Stadtplan-Navi</button>
+      <button type="button" class="nav-btn" data-tab="reading">📖 Reading Comp.</button>
+      <button type="button" class="nav-btn" data-tab="writing">✍️ Writing Coach</button>
     </nav>
   </div>
 </header>
@@ -692,16 +852,16 @@
   <!-- ==================== 1. QUEST-DASHBOARD ==================== -->
   <section id="tab-dashboard" class="tab-panel active">
     <div class="hero-card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
-        <div style="flex:1; min-width:260px;">
-          <div class="badge badge-gold" id="dash-rank-badge" style="margin-bottom:8px;">🪵 Lv. 1 Wooden Sword Rookie</div>
-          <h1 style="font-size:1.48rem; font-weight:800; margin-bottom:6px;">Bereit für deine Englisch-LZK!</h1>
-          <p style="color:#cbd5e1; font-size:0.92rem; max-width:600px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px;">
+        <div style="flex:1; min-width:270px;">
+          <div class="badge badge-gold" id="dash-rank-badge" style="margin-bottom:10px;">🪵 Lv. 1 Wooden Sword Rookie</div>
+          <h1 style="font-size:1.58rem; font-weight:800; margin-bottom:6px; letter-spacing:-0.015em;">Bereit für deine Englisch-LZK!</h1>
+          <p style="color:#cbd5e1; font-size:0.95rem; max-width:620px;">
             Komplett abgestimmt auf euer Schulbuch <strong>S. 285–292</strong> (<em>Welcome back to Brighton</em> &amp; <em>Unit 1: Holiday stories</em>) – mit <strong>Klick-Modus (+2 XP)</strong> und <strong>LZK-Tippen (+10 XP)</strong>.
           </p>
-          <div style="margin-top:12px; max-width:440px;">
-            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#fde68a; font-weight:700; margin-bottom:4px;">
-              <span id="dash-xp-label">0 XP</span>
+          <div style="margin-top:14px; max-width:460px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:#fde68a; font-weight:700; margin-bottom:6px;">
+              <span id="dash-xp-label">0 XP gesammelt</span>
               <span id="dash-next-rank">Nächster Rang: 120 XP</span>
             </div>
             <div class="progress-track" style="background:#334155;">
@@ -710,21 +870,23 @@
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:9px; min-width:250px;">
-          <button class="btn btn-gold" id="btn-start-sprint" style="font-size:0.96rem; padding:13px 18px;">
+        <div style="display:flex; flex-direction:column; gap:10px; min-width:260px;">
+          <button type="button" class="btn btn-gold" id="btn-start-sprint" style="font-size:1rem; padding:14px 20px;">
             ⚡ Tages-Sprint starten (10 Fragen)
           </button>
-          <button class="btn btn-danger btn-sm" id="btn-start-mistakes" style="display:none;">
+          <button type="button" class="btn btn-danger" id="btn-start-mistakes" style="display:none;">
             🧱 Stolpersteine üben (0)
           </button>
         </div>
       </div>
     </div>
 
-    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+    <div class="feedback info" id="fs-hint-box" style="margin-bottom:18px;"></div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
       <h2 class="section-title" style="margin-bottom:0;">Fortschritt &amp; Buch-Beherrschung (S. 285–292)</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <span class="badge badge-emerald" id="dash-book-mastery">📘 Buch-Verben gemeistert: 0 / 57</span>
+        <span class="badge badge-emerald" id="dash-book-mastery">📘 Buch-Verben gemeistert: 0 / 67</span>
         <span class="badge badge-diamond" id="dash-ratio-badge">⌨️ Tipp-Anteil: 0%</span>
       </div>
     </div>
@@ -732,19 +894,19 @@
     <div class="grid-3" id="dash-module-cards"></div>
 
     <!-- Backup & Reset Card -->
-    <div class="card" style="margin-top:18px;">
-      <h3 style="font-size:1.04rem; font-weight:800; margin-bottom:4px;">💾 Spielstand sichern / übertragen &amp; Verwaltung</h3>
-      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+    <div class="card" style="margin-top:20px;">
+      <h3 style="font-size:1.08rem; font-weight:800; margin-bottom:4px;">💾 Spielstand sichern / übertragen &amp; Verwaltung</h3>
+      <p style="font-size:0.89rem; color:var(--text-muted); margin-bottom:14px;">
         Sichere deinen Fortschritt inklusive Buch-Checkliste und eigenen Vokabeln als JSON-Datei oder Textcode.
       </p>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <button class="btn btn-diamond btn-sm" id="btn-export-json">⬇️ JSON-Backup herunterladen</button>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button type="button" class="btn btn-diamond btn-sm" id="btn-export-json">⬇️ JSON-Backup herunterladen</button>
         <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
           ⬆️ JSON-Backup laden
           <input type="file" id="input-import-json" accept=".json" style="display:none;" />
         </label>
-        <button class="btn btn-secondary btn-sm" id="btn-open-code-backup">📋 Textcode exportieren / einfügen</button>
-        <button class="btn btn-danger btn-sm" id="btn-open-reset" style="margin-left:auto;">🔄 Fortschritt zurücksetzen</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-open-code-backup">📋 Textcode exportieren / einfügen</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-open-reset" style="margin-left:auto;">🔄 Fortschritt zurücksetzen</button>
       </div>
       <div class="feedback" id="backup-feedback"></div>
     </div>
@@ -753,121 +915,121 @@
   <!-- ==================== 2. IRREGULAR VERBS & UNIT-1 VOKABELN (S. 285–292) ==================== -->
   <section id="tab-verbs" class="tab-panel">
     <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
         <div>
           <h1 class="section-title">⚡ Schulbuch S. 285–292: Irregular Verbs &amp; Unit-1 Vokabeln</h1>
-          <p class="section-sub" style="margin-bottom:0;">Alle 57 unregelmäßigen Verben + die 40 wichtigsten Nomen, Adjektive &amp; Wendungen von S. 285–292.</p>
+          <p class="section-sub" style="margin-bottom:0;">Alle 67 unregelmäßigen Verbformen + die 42 wichtigsten Nomen, Adjektive &amp; Wendungen von S. 285–292.</p>
         </div>
         <div class="mode-switch" id="verbs-xp-switch">
-          <button class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
-          <button class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
+          <button type="button" class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
+          <button type="button" class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
         </div>
       </div>
 
       <div class="pill-group" id="verbs-sub-pills">
-        <button class="pill active" data-vtab="train">⚔️ Verben-Training (S. 285–292)</button>
-        <button class="pill" data-vtab="unitvocab">📘 Unit-1 Vokabel-Trainer (S. 285–292)</button>
-        <button class="pill" data-vtab="blitz">⚡ 60s-Verb-Blitz</button>
-        <button class="pill" data-vtab="manager">✅ Buch-Checkliste &amp; Eigene</button>
+        <button type="button" class="pill active" data-vtab="train">⚔️ Verben-Training (S. 285–292)</button>
+        <button type="button" class="pill" data-vtab="unitvocab">📘 Unit-1 Vokabel-Trainer (S. 285–292)</button>
+        <button type="button" class="pill" data-vtab="blitz">⚡ 60s-Verb-Blitz</button>
+        <button type="button" class="pill" data-vtab="manager">✅ Buch-Checkliste &amp; Eigene</button>
       </div>
 
       <!-- 2A: Irregular Verbs Training -->
       <div id="verbs-train-box" class="exercise-box">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="badge badge-diamond" id="vt-counter">Verb 1 / 57</span>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-diamond" id="vt-counter">Verb 1 / 67</span>
             <span class="badge badge-purple" id="vt-page-badge">Buch S. 286</span>
-            <select id="vt-dir-select" style="padding:4px 8px; font-size:0.82rem; font-weight:700;">
+            <select id="vt-dir-select" style="font-weight:700;">
               <option value="de2both">1. Deutsch → Infinitiv + Simple Past (LZK-Profi!)</option>
               <option value="inf2past">2. Infinitiv + Deutsch → Simple Past</option>
             </select>
           </div>
-          <button class="btn btn-secondary btn-icon speech-btn" id="vt-speak-btn">🔊 en-GB vorlesen</button>
+          <button type="button" class="btn btn-secondary btn-icon speech-btn" id="vt-speak-btn">🔊 en-GB vorlesen</button>
         </div>
 
-        <div style="text-align:center; padding:8px 0 12px;">
-          <div style="font-size:1.95rem; font-weight:900; color:var(--text);" id="vt-prompt-main">kaufen</div>
-          <div style="font-size:0.98rem; font-weight:700; color:var(--text-muted);" id="vt-prompt-sub">(Infinitiv + Simple Past gesucht, z. B. buy – bought)</div>
-          <div style="font-size:0.92rem; color:var(--diamond-dark); margin-top:6px; font-style:italic;" id="vt-example"></div>
+        <div style="text-align:center; padding:10px 0 14px;">
+          <div style="font-size:2.05rem; font-weight:900; color:var(--text);" id="vt-prompt-main">kaufen</div>
+          <div style="font-size:1rem; font-weight:700; color:var(--text-muted);" id="vt-prompt-sub">(Infinitiv + Simple Past gesucht, z. B. buy – bought)</div>
+          <div style="font-size:0.95rem; color:var(--diamond-dark); margin-top:6px; font-style:italic;" id="vt-example"></div>
         </div>
 
         <div id="vt-choices" class="choice-grid"></div>
 
         <!-- Type Mode: Single or Dual Input depending on direction -->
-        <div id="vt-type-row" style="display:none; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <input type="text" id="vt-input-inf" placeholder="1. Infinitiv (z. B. buy)" autocomplete="off" style="min-width:175px; text-align:center; font-weight:700;" />
-          <input type="text" id="vt-input-past" placeholder="2. Simple Past (z. B. bought)" autocomplete="off" style="min-width:195px; text-align:center; font-weight:700;" />
-          <button class="btn btn-emerald" id="vt-check-btn">✅ Prüfen (+10 XP)</button>
+        <div id="vt-type-row" style="display:none; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <input type="text" id="vt-input-inf" placeholder="1. Infinitiv (z. B. buy)" autocomplete="off" style="min-width:190px; text-align:center; font-weight:700;" />
+          <input type="text" id="vt-input-past" placeholder="2. Simple Past (z. B. bought)" autocomplete="off" style="min-width:210px; text-align:center; font-weight:700;" />
+          <button type="button" class="btn btn-emerald" id="vt-check-btn">✅ Prüfen (+10 XP)</button>
         </div>
 
         <div class="feedback" id="vt-feedback"></div>
-        <div style="margin-top:12px; text-align:right;">
-          <button class="btn btn-diamond" id="vt-next-btn" style="display:none;">➡️ Nächstes Verb</button>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-diamond" id="vt-next-btn" style="display:none;">➡️ Nächstes Verb</button>
         </div>
       </div>
 
       <!-- 2B: Unit-1 Vocabulary & Phrases Trainer (S. 285-292) -->
       <div id="verbs-unitvocab-box" class="exercise-box" style="display:none;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="badge badge-diamond" id="uv-counter">Vokabel 1 / 40</span>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-diamond" id="uv-counter">Vokabel 1 / 42</span>
             <span class="badge badge-purple" id="uv-page-badge">Buch S. 285</span>
             <span class="badge badge-gold" id="uv-cat-badge">Unit 1</span>
           </div>
-          <button class="btn btn-secondary btn-icon speech-btn" id="uv-speak-btn">🔊 en-GB vorlesen</button>
+          <button type="button" class="btn btn-secondary btn-icon speech-btn" id="uv-speak-btn">🔊 en-GB vorlesen</button>
         </div>
 
-        <div style="text-align:center; padding:8px 0 12px;">
-          <div style="font-size:1.75rem; font-weight:900; color:var(--text);" id="uv-de">eifersüchtig / neidisch (auf)</div>
-          <div style="font-size:0.9rem; color:var(--text-muted); margin-top:4px;" id="uv-hint">Schulbuch S. 286 · Gesucht: englische Vokabel / Wendung</div>
+        <div style="text-align:center; padding:10px 0 14px;">
+          <div style="font-size:1.85rem; font-weight:900; color:var(--text);" id="uv-de">eifersüchtig / neidisch (auf)</div>
+          <div style="font-size:0.93rem; color:var(--text-muted); margin-top:4px;" id="uv-hint">Schulbuch S. 286 · Gesucht: englische Vokabel / Wendung</div>
         </div>
 
         <div id="uv-choices" class="choice-grid"></div>
 
-        <div id="uv-type-row" style="display:none; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <input type="text" id="uv-input" placeholder="Englische Vokabel / Wendung..." autocomplete="off" style="min-width:250px; text-align:center; font-weight:700;" />
-          <button class="btn btn-emerald" id="uv-check-btn">✅ Prüfen (+10 XP)</button>
+        <div id="uv-type-row" style="display:none; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <input type="text" id="uv-input" placeholder="Englische Vokabel / Wendung..." autocomplete="off" style="min-width:260px; text-align:center; font-weight:700;" />
+          <button type="button" class="btn btn-emerald" id="uv-check-btn">✅ Prüfen (+10 XP)</button>
         </div>
 
         <div class="feedback" id="uv-feedback"></div>
-        <div style="margin-top:12px; text-align:right;">
-          <button class="btn btn-diamond" id="uv-next-btn" style="display:none;">➡️ Nächste Vokabel</button>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-diamond" id="uv-next-btn" style="display:none;">➡️ Nächste Vokabel</button>
         </div>
       </div>
 
       <!-- 2C: 60s Verb Blitz -->
       <div id="verbs-blitz-box" class="exercise-box" style="display:none;">
-        <div id="blitz-start" style="text-align:center; padding:12px 0;">
-          <div class="badge badge-gold" id="blitz-record-badge" style="margin-bottom:8px;">🏆 Highscore: 0 · Beste Combo: 0</div>
-          <h2 style="font-size:1.3rem; margin-bottom:6px;">⚡ 60-Sekunden-Verb-Blitz (S. 285–292)</h2>
-          <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:14px;">
+        <div id="blitz-start" style="text-align:center; padding:14px 0;">
+          <div class="badge badge-gold" id="blitz-record-badge" style="margin-bottom:10px;">🏆 Highscore: 0 · Beste Combo: 0</div>
+          <h2 style="font-size:1.35rem; margin-bottom:8px;">⚡ 60-Sekunden-Verb-Blitz (S. 285–292)</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:16px;">
             Ab 5er-Combo gibt es <strong>x2</strong>, ab 10er-Combo <strong>x3</strong> Punkte! Nutzt oben den gewählten Klick- oder Tipp-Modus.
           </p>
-          <button class="btn btn-gold" id="btn-blitz-start" style="font-size:1rem; padding:12px 24px;">🚀 60s-Challenge starten</button>
+          <button type="button" class="btn btn-gold" id="btn-blitz-start" style="font-size:1.02rem; padding:14px 26px;">🚀 60s-Challenge starten</button>
         </div>
 
         <div id="blitz-running" style="display:none;">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; background:#ffffff; padding:10px 14px; border-radius:12px; border:1px solid var(--border); margin-bottom:12px;">
-            <span style="font-size:1.1rem; font-weight:900; color:var(--rose);" id="blitz-timer">⏱️ 60s</span>
-            <span style="font-size:1.05rem; font-weight:800; color:var(--emerald-dark);" id="blitz-score">Punkte: 0</span>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#ffffff; padding:12px 16px; border-radius:14px; border:1px solid var(--border); margin-bottom:14px;">
+            <span style="font-size:1.15rem; font-weight:900; color:var(--rose);" id="blitz-timer">⏱️ 60s</span>
+            <span style="font-size:1.1rem; font-weight:800; color:var(--emerald-dark);" id="blitz-score">Punkte: 0</span>
             <span class="badge badge-gold" id="blitz-combo">🔥 Combo: 0 (x1)</span>
           </div>
-          <div style="text-align:center; padding:6px 0;">
-            <div style="font-size:1.9rem; font-weight:900;" id="blitz-inf">go</div>
-            <div style="font-size:0.94rem; color:var(--text-muted);" id="blitz-de">(gehen · S. 286)</div>
+          <div style="text-align:center; padding:8px 0;">
+            <div style="font-size:2rem; font-weight:900;" id="blitz-inf">go</div>
+            <div style="font-size:0.96rem; color:var(--text-muted);" id="blitz-de">(gehen · S. 286)</div>
           </div>
           <div id="blitz-choices" class="choice-grid"></div>
-          <div id="blitz-type-row" style="display:none; justify-content:center; gap:8px; margin-top:10px;">
+          <div id="blitz-type-row" style="display:none; justify-content:center; gap:10px; margin-top:12px;">
             <input type="text" id="blitz-input" placeholder="Simple Past..." autocomplete="off" style="text-align:center; font-weight:700;" />
-            <button class="btn btn-emerald" id="blitz-type-btn">OK</button>
+            <button type="button" class="btn btn-emerald" id="blitz-type-btn">OK</button>
           </div>
           <div class="feedback" id="blitz-fb"></div>
         </div>
 
-        <div id="blitz-over" style="display:none; text-align:center; padding:12px 0;">
-          <h3 style="font-size:1.35rem; margin-bottom:6px;">🏁 Zeit abgelaufen!</h3>
-          <p id="blitz-over-text" style="font-weight:700; margin-bottom:12px;"></p>
-          <button class="btn btn-gold" id="btn-blitz-restart">🔄 Nochmal spielen</button>
+        <div id="blitz-over" style="display:none; text-align:center; padding:14px 0;">
+          <h3 style="font-size:1.4rem; margin-bottom:8px;">🏁 Zeit abgelaufen!</h3>
+          <p id="blitz-over-text" style="font-weight:700; margin-bottom:14px;"></p>
+          <button type="button" class="btn btn-gold" id="btn-blitz-restart">🔄 Nochmal spielen</button>
         </div>
       </div>
 
@@ -875,22 +1037,22 @@
       <div id="verbs-manager-box" style="display:none;">
         <div class="grid-2">
           <div class="exercise-box">
-            <h3 style="font-size:0.98rem; margin-bottom:6px;">📘 Schulbuch-Checkliste (S. 285–292)</h3>
-            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">
-              Hier siehst du alle <strong>57 Verben aus eurem Buch</strong> nach Seitenzahl sortiert. Sobald du ein Verb im Tipp-Modus richtig löst, bekommt es den grünen Haken <strong>✅ Gemeistert</strong>!
+            <h3 style="font-size:1.02rem; margin-bottom:6px;">📘 Schulbuch-Checkliste (S. 285–292)</h3>
+            <p style="font-size:0.87rem; color:var(--text-muted); margin-bottom:10px;">
+              Hier siehst du alle <strong>67 Verbformen aus eurem Buch</strong> nach Seitenzahl sortiert. Sobald du ein Verb im Tipp-Modus richtig löst, bekommt es den grünen Haken <strong>✅ Gemeistert</strong>!
             </p>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge-emerald" id="vm-mastered-badge">✅ Gemeistert: 0 / 57</span>
+              <span class="badge badge-emerald" id="vm-mastered-badge">✅ Gemeistert: 0 / 67</span>
               <span class="badge badge-diamond">S. 285 · 286 · 287 · 288 · 289 · 290 · 292</span>
             </div>
           </div>
           <div class="exercise-box">
-            <h3 style="font-size:0.98rem; margin-bottom:8px;">➕ Zusätzliches Verb (z. B. S. 354–355) hinzufügen</h3>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <input type="text" id="vm-inf" placeholder="Infinitiv" style="flex:1; min-width:100px;" />
-              <input type="text" id="vm-past" placeholder="Simple Past" style="flex:1; min-width:100px;" />
-              <input type="text" id="vm-de" placeholder="Deutsch" style="flex:1; min-width:110px;" />
-              <button class="btn btn-emerald btn-sm" id="vm-add-one">Speichern</button>
+            <h3 style="font-size:1.02rem; margin-bottom:8px;">➕ Zusätzliches Verb (z. B. S. 354–355) hinzufügen</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="vm-inf" placeholder="Infinitiv" style="flex:1; min-width:110px;" />
+              <input type="text" id="vm-past" placeholder="Simple Past" style="flex:1; min-width:110px;" />
+              <input type="text" id="vm-de" placeholder="Deutsch" style="flex:1; min-width:120px;" />
+              <button type="button" class="btn btn-emerald" id="vm-add-one">Speichern</button>
             </div>
           </div>
         </div>
@@ -899,13 +1061,13 @@
           <table>
             <thead>
               <tr>
-                <th style="width:46px;">Aktiv</th>
-                <th style="width:74px;">Seite</th>
+                <th style="width:54px;">Aktiv</th>
+                <th style="width:82px;">Seite</th>
                 <th>Infinitiv</th>
                 <th>Simple Past</th>
                 <th>Deutsch</th>
-                <th style="width:110px;">Status</th>
-                <th style="width:54px;">Audio</th>
+                <th style="width:120px;">Status</th>
+                <th style="width:64px;">Audio</th>
               </tr>
             </thead>
             <tbody id="vm-tbody"></tbody>
@@ -918,14 +1080,14 @@
   <!-- ==================== 3. SIMPLE PAST (+ / - / ? + WH-QUESTIONS) ==================== -->
   <section id="tab-past" class="tab-panel">
     <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
         <div>
           <h1 class="section-title">⏱️ Simple Past (+ / – / ? &amp; Wh-Questions)</h1>
           <p class="section-sub" style="margin-bottom:0;">52 gemischte Sätze (Brighton/Unit 1 + Minecraft/Mythologie) &amp; 2 komplette Stories.</p>
         </div>
         <div class="mode-switch" id="past-xp-switch">
-          <button class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
-          <button class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
+          <button type="button" class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
+          <button type="button" class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
         </div>
       </div>
 
@@ -940,47 +1102,47 @@
       </details>
 
       <div class="pill-group" id="past-filter-pills">
-        <button class="pill active" data-pfilter="all">⚔️ Alle gemischt (52)</button>
-        <button class="pill" data-pfilter="pos">➕ Positive (+)</button>
-        <button class="pill" data-pfilter="neg">➖ Negative (–)</button>
-        <button class="pill" data-pfilter="ques">❓ Questions &amp; Wh-Fragen (?)</button>
-        <button class="pill" data-pfilter="be">👑 was / were</button>
-        <button class="pill" data-pfilter="story1">🏖️ Story 1: Holiday in Brighton (S. 286–292)</button>
-        <button class="pill" data-pfilter="story2">🔥 Story 2: A Night in the Nether</button>
+        <button type="button" class="pill active" data-pfilter="all">⚔️ Alle gemischt (52)</button>
+        <button type="button" class="pill" data-pfilter="pos">➕ Positive (+)</button>
+        <button type="button" class="pill" data-pfilter="neg">➖ Negative (–)</button>
+        <button type="button" class="pill" data-pfilter="ques">❓ Questions &amp; Wh-Fragen (?)</button>
+        <button type="button" class="pill" data-pfilter="be">👑 was / were</button>
+        <button type="button" class="pill" data-pfilter="story1">🏖️ Story 1: Holiday in Brighton (S. 286–292)</button>
+        <button type="button" class="pill" data-pfilter="story2">🔥 Story 2: A Night in the Nether</button>
       </div>
 
       <!-- Sentences UI -->
       <div id="past-sent-box" class="exercise-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span class="badge badge-diamond" id="ps-counter">Satz 1 / 52</span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:8px; align-items:center;">
             <span class="badge badge-gold" id="ps-cat-badge">Positive (+)</span>
-            <button class="btn btn-secondary btn-icon speech-btn" id="ps-speak-btn">🔊</button>
+            <button type="button" class="btn btn-secondary btn-icon speech-btn" id="ps-speak-btn">🔊</button>
           </div>
         </div>
         <div class="prompt-text" id="ps-prompt"></div>
         <div id="ps-choices" class="choice-grid"></div>
-        <div id="ps-type-row" style="display:none; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <input type="text" id="ps-input" placeholder="Lösung eintippen..." autocomplete="off" style="flex:1; min-width:210px; font-weight:700;" />
-          <button class="btn btn-emerald" id="ps-check-btn">✅ Prüfen (+10 XP)</button>
+        <div id="ps-type-row" style="display:none; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <input type="text" id="ps-input" placeholder="Lösung eintippen..." autocomplete="off" style="flex:1; min-width:220px; font-weight:700;" />
+          <button type="button" class="btn btn-emerald" id="ps-check-btn">✅ Prüfen (+10 XP)</button>
         </div>
         <div class="feedback" id="ps-feedback"></div>
-        <div style="margin-top:12px; text-align:right;">
-          <button class="btn btn-diamond" id="ps-next-btn" style="display:none;">➡️ Nächster Satz</button>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-diamond" id="ps-next-btn" style="display:none;">➡️ Nächster Satz</button>
         </div>
       </div>
 
       <!-- Story Cloze UI -->
       <div id="past-story-box" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 id="past-story-title" style="font-size:1.08rem;"></h3>
-          <button class="btn btn-secondary btn-icon speech-btn" id="past-story-speak">🔊 Vorlesen</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="past-story-title" style="font-size:1.12rem;"></h3>
+          <button type="button" class="btn btn-secondary btn-icon speech-btn" id="past-story-speak">🔊 Vorlesen</button>
         </div>
         <div class="story-box" id="past-story-text"></div>
         <div class="chip-bank" id="past-story-chips"></div>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-emerald" id="past-story-check">✅ Story prüfen</button>
-          <button class="btn btn-secondary" id="past-story-reset">🔄 Zurücksetzen</button>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-emerald" id="past-story-check">✅ Story prüfen</button>
+          <button type="button" class="btn btn-secondary" id="past-story-reset">🔄 Zurücksetzen</button>
         </div>
         <div class="feedback" id="past-story-fb"></div>
       </div>
@@ -990,14 +1152,14 @@
   <!-- ==================== 4. SOME, ANY & COMPOUNDS (S. 286, 289, 291) ==================== -->
   <section id="tab-someany" class="tab-panel">
     <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
         <div>
           <h1 class="section-title">🧩 some, any &amp; Compounds (Buch S. 286, 289, 291)</h1>
           <p class="section-sub" style="margin-bottom:0;">44 Sätze + 2 Dialoge inkl. <em>nothing, nobody / no one, everybody, anyone, anything, somewhere, anywhere</em>.</p>
         </div>
         <div class="mode-switch" id="sa-xp-switch">
-          <button class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
-          <button class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
+          <button type="button" class="mode-opt active-click" data-mode="click">🎮 Klick-Modus (+2 XP)</button>
+          <button type="button" class="mode-opt" data-mode="type">⌨️ LZK-Tippen (+10 XP)</button>
         </div>
       </div>
 
@@ -1011,41 +1173,41 @@
       </details>
 
       <div class="pill-group" id="sa-sub-pills">
-        <button class="pill active" data-sasub="sentences">⚔️ Satz-Quest (44 Sätze)</button>
-        <button class="pill" data-sasub="dialog1">🏖️ Dialog 1: Lost Keys in Brighton (S. 291)</button>
-        <button class="pill" data-sasub="dialog2">🧑‍🌾 Dialog 2: Trading with a Villager</button>
+        <button type="button" class="pill active" data-sasub="sentences">⚔️ Satz-Quest (44 Sätze)</button>
+        <button type="button" class="pill" data-sasub="dialog1">🏖️ Dialog 1: Lost Keys in Brighton (S. 291)</button>
+        <button type="button" class="pill" data-sasub="dialog2">🧑‍🌾 Dialog 2: Trading with a Villager</button>
       </div>
 
       <div id="sa-sent-box" class="exercise-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <span class="badge badge-diamond" id="sas-counter">Satz 1 / 44</span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:8px; align-items:center;">
             <span class="badge badge-gold" id="sas-hint">Aussagesatz (+)</span>
-            <button class="btn btn-secondary btn-icon speech-btn" id="sas-speak-btn">🔊</button>
+            <button type="button" class="btn btn-secondary btn-icon speech-btn" id="sas-speak-btn">🔊</button>
           </div>
         </div>
         <div class="prompt-text" id="sas-prompt"></div>
         <div id="sas-choices" class="choice-grid"></div>
-        <div id="sas-type-row" style="display:none; gap:8px; flex-wrap:wrap; margin-top:10px;">
-          <input type="text" id="sas-input" placeholder="Wort eintippen..." autocomplete="off" style="flex:1; min-width:210px; font-weight:700;" />
-          <button class="btn btn-emerald" id="sas-check-btn">✅ Prüfen (+10 XP)</button>
+        <div id="sas-type-row" style="display:none; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <input type="text" id="sas-input" placeholder="Wort eintippen..." autocomplete="off" style="flex:1; min-width:220px; font-weight:700;" />
+          <button type="button" class="btn btn-emerald" id="sas-check-btn">✅ Prüfen (+10 XP)</button>
         </div>
         <div class="feedback" id="sas-feedback"></div>
-        <div style="margin-top:12px; text-align:right;">
-          <button class="btn btn-diamond" id="sas-next-btn" style="display:none;">➡️ Nächster Satz</button>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-diamond" id="sas-next-btn" style="display:none;">➡️ Nächster Satz</button>
         </div>
       </div>
 
       <div id="sa-dialog-box" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 id="sa-dialog-title" style="font-size:1.08rem;"></h3>
-          <button class="btn btn-secondary btn-icon speech-btn" id="sa-dialog-speak">🔊 Vorlesen</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="sa-dialog-title" style="font-size:1.12rem;"></h3>
+          <button type="button" class="btn btn-secondary btn-icon speech-btn" id="sa-dialog-speak">🔊 Vorlesen</button>
         </div>
         <div class="story-box" id="sa-dialog-text"></div>
         <div class="chip-bank" id="sa-dialog-chips"></div>
-        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-emerald" id="sa-dialog-check">✅ Dialog prüfen</button>
-          <button class="btn btn-secondary" id="sa-dialog-reset">🔄 Zurücksetzen</button>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-emerald" id="sa-dialog-check">✅ Dialog prüfen</button>
+          <button type="button" class="btn btn-secondary" id="sa-dialog-reset">🔄 Zurücksetzen</button>
         </div>
         <div class="feedback" id="sa-dialog-fb"></div>
       </div>
@@ -1055,16 +1217,16 @@
   <!-- ==================== 5. GIVING DIRECTIONS (SPLIT-LAYOUT + BUCHORTE S. 287–292) ==================== -->
   <section id="tab-directions" class="tab-panel">
     <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
         <div>
           <h1 class="section-title">🗺️ Olympus &amp; Brighton Town · Stadtplan-Navi (S. 291–292)</h1>
           <p class="section-sub" style="margin-bottom:0;">Mit allen Buch-Orten (<em>Station, Eno's Café, Music Shop on Baker Street, Cathedral, Campsite, Theme Park...</em>).</p>
         </div>
         <div class="pill-group" style="margin-bottom:0;">
-          <button class="pill active" data-dmode="A">🕹️ A: Steuere mich!</button>
-          <button class="pill" data-dmode="B">🎯 B: Finde das Ziel!</button>
-          <button class="pill" data-dmode="C">📝 C: Lückentext-Navi</button>
-          <button class="pill" data-dmode="D">✍️ D: Freitext-Route (LZK)</button>
+          <button type="button" class="pill active" data-dmode="A">🕹️ A: Steuere mich!</button>
+          <button type="button" class="pill" data-dmode="B">🎯 B: Finde das Ziel!</button>
+          <button type="button" class="pill" data-dmode="C">📝 C: Lückentext-Navi</button>
+          <button type="button" class="pill" data-dmode="D">✍️ D: Freitext-Route (LZK)</button>
         </div>
       </div>
 
@@ -1094,6 +1256,12 @@
               <rect x="334" y="0" width="36" height="580" fill="#64748b" />
               <rect x="546" y="0" width="36" height="580" fill="#64748b" />
               <rect x="758" y="0" width="36" height="580" fill="#64748b" />
+
+              <!-- Zebra Crossings -->
+              <g fill="#f8fafc" opacity="0.85">
+                <rect x="162" y="102" width="4" height="28" /><rect x="170" y="102" width="4" height="28" /><rect x="178" y="102" width="4" height="28" />
+                <rect x="374" y="274" width="4" height="28" /><rect x="382" y="274" width="4" height="28" /><rect x="390" y="274" width="4" height="28" />
+              </g>
 
               <!-- Road Centerlines -->
               <g stroke="#f8fafc" stroke-width="2" stroke-dasharray="10 10" opacity="0.75">
@@ -1155,33 +1323,33 @@
           </div>
         </div>
 
-        <!-- Right: Controls & Tasks Side-by-Side (No Scrolling!) -->
+        <!-- Right: Touch-Sized Controls & Tasks Side-by-Side -->
         <div>
           <!-- Mode A -->
           <div id="dir-ui-A" class="exercise-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
               <span class="badge badge-gold" id="dma-badge">Mission 1 / 6</span>
-              <button class="btn btn-secondary btn-sm" id="dma-next-mission">🎲 Nächste Mission</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="dma-next-mission">🎲 Nächste Mission</button>
             </div>
-            <div id="dma-instruction" style="font-size:0.98rem; font-weight:800; margin-bottom:10px;"></div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <button class="btn btn-emerald" id="btn-nav-straight" style="grid-column:1 / -1;">⬆️ Go straight on <span id="arr-straight" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">→ O</span></button>
-              <button class="btn btn-diamond" id="btn-nav-left">⬅️ Turn left <span id="arr-left" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">↑ N</span></button>
-              <button class="btn btn-diamond" id="btn-nav-right">➡️ Turn right <span id="arr-right" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">↓ S</span></button>
-              <button class="btn btn-gold" id="btn-nav-arrived">📍 Arrived!</button>
-              <button class="btn btn-secondary" id="btn-nav-undo">↩️ Zurück</button>
+            <div id="dma-instruction" style="font-size:1.02rem; font-weight:800; margin-bottom:12px;"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <button type="button" class="btn btn-emerald" id="btn-nav-straight" style="grid-column:1 / -1; min-height:54px;">⬆️ Go straight on <span id="arr-straight" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">→ O</span></button>
+              <button type="button" class="btn btn-diamond" id="btn-nav-left" style="min-height:54px;">⬅️ Turn left <span id="arr-left" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">↑ N</span></button>
+              <button type="button" class="btn btn-diamond" id="btn-nav-right" style="min-height:54px;">➡️ Turn right <span id="arr-right" class="badge" style="background:rgba(255,255,255,0.25); color:#fff;">↓ S</span></button>
+              <button type="button" class="btn btn-gold" id="btn-nav-arrived" style="min-height:52px;">📍 Arrived!</button>
+              <button type="button" class="btn btn-secondary" id="btn-nav-undo" style="min-height:52px;">↩️ Zurück</button>
             </div>
-            <div id="dma-side-prompt" style="display:none; margin-top:10px; padding:10px; background:var(--gold-soft); border:2px solid var(--gold); border-radius:10px; font-size:0.88rem;">
+            <div id="dma-side-prompt" style="display:none; margin-top:12px; padding:12px; background:var(--gold-soft); border:2px solid var(--gold); border-radius:12px; font-size:0.92rem;">
               <strong>📍 Am Ziel! Auf welcher Seite liegt das Gebäude (S. 291)?</strong>
-              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-                <button class="btn btn-gold btn-sm" id="btn-side-left">👈 On the left</button>
-                <button class="btn btn-gold btn-sm" id="btn-side-right">👉 On the right</button>
+              <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold" id="btn-side-left">👈 On the left</button>
+                <button type="button" class="btn btn-gold" id="btn-side-right">👉 On the right</button>
               </div>
             </div>
-            <div style="margin-top:10px; padding:9px 11px; background:#ffffff; border-radius:10px; border:1px solid var(--border); font-size:0.84rem;">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;">
+            <div style="margin-top:12px; padding:11px 13px; background:#ffffff; border-radius:12px; border:1px solid var(--border); font-size:0.88rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                 <strong>🗣️ Live-Navi (S. 291):</strong>
-                <button class="btn btn-secondary btn-icon speech-btn" id="dma-speak">🔊</button>
+                <button type="button" class="btn btn-secondary btn-icon speech-btn" id="dma-speak">🔊</button>
               </div>
               <span id="dma-log" style="color:var(--text-muted);">Klicke auf einen Richtungs-Button...</span>
             </div>
@@ -1189,49 +1357,49 @@
 
           <!-- Mode B -->
           <div id="dir-ui-B" class="exercise-box" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <span class="badge badge-diamond" id="dmb-badge">Route 1 / 8</span>
-              <button class="btn btn-secondary btn-icon speech-btn" id="dmb-speak">🔊 Vorlesen</button>
+              <button type="button" class="btn btn-secondary btn-icon speech-btn" id="dmb-speak">🔊 Vorlesen</button>
             </div>
-            <div id="dmb-text" style="font-size:0.98rem; font-weight:700; margin-bottom:8px;"></div>
-            <div style="font-size:0.84rem; color:var(--text-muted);">👉 Klicke das gesuchte Zielgebäude links auf dem Stadtplan an!</div>
-            <div style="margin-top:10px;">
-              <button class="btn btn-diamond btn-sm" id="dmb-next" style="display:none;">➡️ Nächste Route</button>
+            <div id="dmb-text" style="font-size:1.02rem; font-weight:700; margin-bottom:10px;"></div>
+            <div style="font-size:0.88rem; color:var(--text-muted);">👉 Tippe das gesuchte Zielgebäude auf dem Stadtplan an!</div>
+            <div style="margin-top:12px;">
+              <button type="button" class="btn btn-diamond" id="dmb-next" style="display:none;">➡️ Nächste Route</button>
             </div>
           </div>
 
           <!-- Mode C -->
           <div id="dir-ui-C" class="exercise-box" style="display:none;">
-            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
               <span class="badge badge-diamond" id="dmc-badge">LZK-Navi 1 / 6</span>
               <div class="mode-switch" id="dir-xp-switch">
-                <button class="mode-opt active-click" data-mode="click">🎮 Klick (+2 XP)</button>
-                <button class="mode-opt" data-mode="type">⌨️ Tippen (+10 XP)</button>
+                <button type="button" class="mode-opt active-click" data-mode="click">🎮 Klick (+2 XP)</button>
+                <button type="button" class="mode-opt" data-mode="type">⌨️ Tippen (+10 XP)</button>
               </div>
             </div>
-            <div class="story-box" id="dmc-sentence" style="padding:12px; font-size:0.95rem;"></div>
+            <div class="story-box" id="dmc-sentence" style="padding:14px; font-size:0.98rem;"></div>
             <div class="chip-bank" id="dmc-chips"></div>
-            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-emerald btn-sm" id="dmc-check">✅ Prüfen</button>
-              <button class="btn btn-diamond btn-sm" id="dmc-next" style="display:none;">➡️ Nächste Route</button>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-emerald" id="dmc-check">✅ Prüfen</button>
+              <button type="button" class="btn btn-diamond" id="dmc-next" style="display:none;">➡️ Nächste Route</button>
             </div>
           </div>
 
           <!-- Mode D: Freitext-Wegbeschreibung (LZK-Simulation) -->
           <div id="dir-ui-D" class="exercise-box" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
               <span class="badge badge-gold" id="dmd-badge">Freitext-Route 1 / 5</span>
-              <button class="btn btn-secondary btn-sm" id="dmd-next">🎲 Nächste Aufgabe</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="dmd-next">🎲 Nächste Aufgabe</button>
             </div>
-            <div id="dmd-task" style="font-size:0.96rem; font-weight:800; margin-bottom:6px;"></div>
-            <div style="font-size:0.81rem; color:var(--text-muted); margin-bottom:8px;">
+            <div id="dmd-task" style="font-size:0.99rem; font-weight:800; margin-bottom:8px;"></div>
+            <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
               Buch-Bausteine (S. 291–292): <code>go along ...</code>, <code>go straight on</code>, <code>turn left/right into ...</code>, <code>walk past ...</code>, <code>on the left/right</code>, <code>opposite</code>
             </div>
-            <textarea id="dmd-textarea" rows="5" style="width:100%; font-size:0.9rem;" placeholder="Excuse me, can you tell me the way to...? Go straight on..."></textarea>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-              <button class="btn btn-emerald btn-sm" id="dmd-check">✅ Prüfen &amp; Musterlösung zeigen (+10 XP)</button>
+            <textarea id="dmd-textarea" rows="5" style="width:100%;" placeholder="Excuse me, can you tell me the way to...? Go straight on..."></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+              <button type="button" class="btn btn-emerald" id="dmd-check">✅ Prüfen &amp; Musterlösung zeigen (+10 XP)</button>
             </div>
-            <div id="dmd-sample" style="display:none; margin-top:10px; padding:10px; background:#ffffff; border-radius:10px; border:1.5px solid var(--emerald); font-size:0.86rem;"></div>
+            <div id="dmd-sample" style="display:none; margin-top:12px; padding:12px; background:#ffffff; border-radius:12px; border:1.5px solid var(--emerald); font-size:0.9rem;"></div>
           </div>
 
           <div class="feedback" id="dir-feedback"></div>
@@ -1243,59 +1411,59 @@
   <!-- ==================== 6. READING COMPREHENSION ==================== -->
   <section id="tab-reading" class="tab-panel">
     <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
         <div>
           <h1 class="section-title">📖 Reading Comprehension</h1>
           <p class="section-sub" style="margin-bottom:0;">Lies den Text mit Zeilennummern, markiere Belegstellen gelb und löse alle 3 LZK-Teile.</p>
         </div>
         <div class="mode-switch" id="rc-xp-switch">
-          <button class="mode-opt active-click" data-mode="click">🎮 Summary Klick (+2 XP)</button>
-          <button class="mode-opt" data-mode="type">⌨️ Summary Tippen (+10 XP)</button>
+          <button type="button" class="mode-opt active-click" data-mode="click">🎮 Summary Klick (+2 XP)</button>
+          <button type="button" class="mode-opt" data-mode="type">⌨️ Summary Tippen (+10 XP)</button>
         </div>
       </div>
 
       <div class="pill-group" id="rc-text-pills">
-        <button class="pill active" data-rc="0">🏖️ Text 1: Lost in Brighton (Buch-Vokabeln S. 285–292)</button>
-        <button class="pill" data-rc="1">⛏️ Text 2: The Mystery of the Missing Diamond Pickaxe</button>
-        <button class="pill" data-rc="2">🏛️ Text 3: Theseus and the Labyrinth of Crete</button>
+        <button type="button" class="pill active" data-rc="0">🏖️ Text 1: Lost in Brighton (Buch-Vokabeln S. 285–292)</button>
+        <button type="button" class="pill" data-rc="1">⛏️ Text 2: The Mystery of the Missing Diamond Pickaxe</button>
+        <button type="button" class="pill" data-rc="2">🏛️ Text 3: Theseus and the Labyrinth of Crete</button>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <button class="btn btn-diamond btn-sm speech-btn" id="rc-speak-btn">🔊 Text vorlesen (en-GB)</button>
-        <button class="btn btn-gold btn-sm" id="rc-marker-toggle">🖍️ Satz-Marker: AUS</button>
-        <button class="btn btn-secondary btn-sm" id="rc-clear-marks">🧹 Markierungen löschen</button>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <button type="button" class="btn btn-diamond btn-sm speech-btn" id="rc-speak-btn">🔊 Text vorlesen (en-GB)</button>
+        <button type="button" class="btn btn-gold btn-sm" id="rc-marker-toggle">🖍️ Satz-Marker: AUS</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="rc-clear-marks">🧹 Markierungen löschen</button>
       </div>
 
-      <div class="story-box" id="rc-text-box" style="line-height:1.7;"></div>
+      <div class="story-box" id="rc-text-box" style="line-height:1.75;"></div>
 
-      <details class="rule-box" style="margin-top:12px;">
+      <details class="rule-box" style="margin-top:14px;">
         <summary><span>📘 Vokabel-Hilfe zum Text (aufklappen)</span><span>▼</span></summary>
         <div class="rule-grid" id="rc-vocab-grid"></div>
       </details>
 
       <!-- Part 1: True / False / Not in the text + Line Number -->
-      <div class="exercise-box" style="margin-top:14px;">
-        <h3 style="font-size:1.04rem; margin-bottom:4px;">Teil 1: True / False / Not in the text + Zeilennummer (Line)</h3>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">Wähle bei „True“ und „False“ zusätzlich die passende Zeilennummer aus dem Text als Beleg!</p>
+      <div class="exercise-box" style="margin-top:16px;">
+        <h3 style="font-size:1.08rem; margin-bottom:4px;">Teil 1: True / False / Not in the text + Zeilennummer (Line)</h3>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">Wähle bei „True“ und „False“ zusätzlich die passende Zeilennummer aus dem Text als Beleg!</p>
         <div id="rc-part1"></div>
-        <button class="btn btn-emerald btn-sm" id="rc-check-p1" style="margin-top:8px;">✅ Teil 1 prüfen</button>
+        <button type="button" class="btn btn-emerald" id="rc-check-p1" style="margin-top:10px;">✅ Teil 1 prüfen</button>
         <div class="feedback" id="rc-fb-p1"></div>
       </div>
 
       <!-- Part 2: Comprehension Questions -->
-      <div class="exercise-box" style="margin-top:14px;">
-        <h3 style="font-size:1.04rem; margin-bottom:10px;">Teil 2: Verständnisfragen (Comprehension Questions)</h3>
+      <div class="exercise-box" style="margin-top:16px;">
+        <h3 style="font-size:1.08rem; margin-bottom:12px;">Teil 2: Verständnisfragen (Comprehension Questions)</h3>
         <div id="rc-part2"></div>
-        <button class="btn btn-emerald btn-sm" id="rc-check-p2" style="margin-top:8px;">✅ Teil 2 prüfen</button>
+        <button type="button" class="btn btn-emerald" id="rc-check-p2" style="margin-top:10px;">✅ Teil 2 prüfen</button>
         <div class="feedback" id="rc-fb-p2"></div>
       </div>
 
       <!-- Part 3: Summary Cloze -->
-      <div class="exercise-box" style="margin-top:14px;">
-        <h3 style="font-size:1.04rem; margin-bottom:10px;">Teil 3: Summary Lückentext</h3>
+      <div class="exercise-box" style="margin-top:16px;">
+        <h3 style="font-size:1.08rem; margin-bottom:12px;">Teil 3: Summary Lückentext</h3>
         <div class="story-box" id="rc-sum-text"></div>
         <div class="chip-bank" id="rc-sum-chips"></div>
-        <button class="btn btn-emerald btn-sm" id="rc-check-p3" style="margin-top:10px;">✅ Teil 3 prüfen</button>
+        <button type="button" class="btn btn-emerald" id="rc-check-p3" style="margin-top:12px;">✅ Teil 3 prüfen</button>
         <div class="feedback" id="rc-fb-p3"></div>
       </div>
     </div>
@@ -1308,70 +1476,70 @@
       <p class="section-sub">Schreibe 65–100 Wörter im Simple Past, nutze Buch-Vokabeln (S. 285–292) &amp; Time Connectors und prüfe deinen Text in 2 Stufen.</p>
 
       <div class="pill-group" id="wr-prompt-pills">
-        <button class="pill active" data-wr="0">🏖️ 1. Unit 1: A Holiday Story (Campsite, Castle &amp; Coast)</button>
-        <button class="pill" data-wr="1">⛏️ 2. Diary Entry: A Crazy Day in Minecraft</button>
-        <button class="pill" data-wr="2">⚡ 3. Story: My Adventure on Mount Olympus</button>
-        <button class="pill" data-wr="3">⏰ 4. LZK-Klassiker: A Terrible Morning</button>
+        <button type="button" class="pill active" data-wr="0">🏖️ 1. Unit 1: A Holiday Story (Campsite, Castle &amp; Coast)</button>
+        <button type="button" class="pill" data-wr="1">⛏️ 2. Diary Entry: A Crazy Day in Minecraft</button>
+        <button type="button" class="pill" data-wr="2">⚡ 3. Story: My Adventure on Mount Olympus</button>
+        <button type="button" class="pill" data-wr="3">⏰ 4. LZK-Klassiker: A Terrible Morning</button>
       </div>
 
-      <div class="exercise-box" style="margin-bottom:14px;">
-        <div style="font-weight:800; font-size:1.04rem; margin-bottom:4px;" id="wr-task-title"></div>
-        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;" id="wr-task-desc"></p>
-        <div style="background:#ffffff; padding:10px 14px; border-radius:10px; border:1px solid var(--border); font-size:0.88rem;">
+      <div class="exercise-box" style="margin-bottom:16px;">
+        <div style="font-weight:800; font-size:1.08rem; margin-bottom:4px;" id="wr-task-title"></div>
+        <p style="font-size:0.93rem; color:var(--text-muted); margin-bottom:12px;" id="wr-task-desc"></p>
+        <div style="background:#ffffff; padding:12px 16px; border-radius:12px; border:1px solid var(--border); font-size:0.92rem;">
           <strong>💡 5 Leitfragen (alle im Text beantworten!):</strong>
-          <ul id="wr-questions" style="margin-left:18px; margin-top:4px;"></ul>
+          <ul id="wr-questions" style="margin-left:20px; margin-top:6px;"></ul>
         </div>
       </div>
 
-      <div style="margin-bottom:10px;">
-        <div style="font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">🧩 Time Connectors &amp; Buch-Wörter S. 285–292 (klicken zum Einfügen):</div>
-        <div id="wr-starters" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.88rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">🧩 Time Connectors &amp; Buch-Wörter S. 285–292 (tippen zum Einfügen):</div>
+        <div id="wr-starters" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
 
       <textarea id="wr-textarea" rows="8" style="width:100%; line-height:1.65;" placeholder="Start writing your English text here..."></textarea>
 
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
-        <div style="flex:1; min-width:210px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; margin-bottom:4px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-top:12px;">
+        <div style="flex:1; min-width:220px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:700; margin-bottom:5px;">
             <span id="wr-word-count">0 Wörter</span>
             <span>LZK-Ziel: 65–100 Wörter</span>
           </div>
           <div class="progress-track"><div class="progress-fill" id="wr-word-bar" style="width:0%"></div></div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-diamond" id="wr-scan-btn">🔍 Stufe 1: Technik- &amp; Fallen-Scanner</button>
-          <button class="btn btn-secondary btn-sm" id="wr-copy-btn">📋 Kopieren</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-diamond" id="wr-scan-btn">🔍 Stufe 1: Technik- &amp; Fallen-Scanner</button>
+          <button type="button" class="btn btn-secondary" id="wr-copy-btn">📋 Kopieren</button>
         </div>
       </div>
 
       <div class="feedback" id="wr-scan-fb"></div>
 
       <!-- Stufe 2: Selbst-Checkliste & Musterlösung -->
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:18px;">
         <div class="exercise-box">
-          <h3 style="font-size:1rem; margin-bottom:6px;">✅ Stufe 2: LZK-Selbstprüfung (alle 4 abhaken!)</h3>
-          <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
+          <h3 style="font-size:1.05rem; margin-bottom:6px;">✅ Stufe 2: LZK-Selbstprüfung (alle 4 abhaken!)</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
             Lies deinen Text laut vor und hake jeden Punkt ehrlich ab, um die Musterlösung freizuschalten:
           </p>
-          <label style="display:flex; gap:8px; margin-bottom:8px; font-size:0.88rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> 1. Stehen wirklich alle Verben in der Vergangenheit (Simple Past)?</label>
-          <label style="display:flex; gap:8px; margin-bottom:8px; font-size:0.88rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> 2. Habe ich nach <em>didn't</em> immer die Grundform (Infinitiv) genutzt?</label>
-          <label style="display:flex; gap:8px; margin-bottom:8px; font-size:0.88rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> 3. Habe ich alle 5 Leitfragen oben im Text beantwortet?</label>
-          <label style="display:flex; gap:8px; margin-bottom:10px; font-size:0.88rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> 4. Sind Satzzeichen (. ! ?) und großes „I“ geprüft?</label>
+          <label style="display:flex; align-items:center; gap:10px; min-height:44px; margin-bottom:6px; font-size:0.92rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> <span>1. Stehen wirklich alle Verben in der Vergangenheit (Simple Past)?</span></label>
+          <label style="display:flex; align-items:center; gap:10px; min-height:44px; margin-bottom:6px; font-size:0.92rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> <span>2. Habe ich nach <em>didn't</em> immer die Grundform (Infinitiv) genutzt?</span></label>
+          <label style="display:flex; align-items:center; gap:10px; min-height:44px; margin-bottom:6px; font-size:0.92rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> <span>3. Habe ich alle 5 Leitfragen oben im Text beantwortet?</span></label>
+          <label style="display:flex; align-items:center; gap:10px; min-height:44px; margin-bottom:12px; font-size:0.92rem; cursor:pointer;"><input type="checkbox" class="wr-self-chk" /> <span>4. Sind Satzzeichen (. ! ?) und großes „I“ geprüft?</span></label>
 
-          <button class="btn btn-emerald btn-sm" id="wr-finish-btn" disabled>🏆 Selbstprüfung abschließen &amp; Musterlösung zeigen (+15 XP)</button>
+          <button type="button" class="btn btn-emerald" id="wr-finish-btn" disabled style="width:100%;">🏆 Selbstprüfung abschließen &amp; Musterlösung zeigen (+15 XP)</button>
           <div class="feedback" id="wr-finish-fb"></div>
         </div>
 
         <div class="exercise-box">
-          <h3 style="font-size:1rem; margin-bottom:6px;">🌟 Sample Text (Musterlösung zum Vergleichen)</h3>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
+          <h3 style="font-size:1.05rem; margin-bottom:6px;">🌟 Sample Text (Musterlösung zum Vergleichen)</h3>
+          <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
             Legende: <span class="hl-past">Simple Past</span> · <span class="hl-conn">Time Connectors</span>
           </div>
-          <div id="wr-sample-locked" style="padding:18px; background:#ffffff; border-radius:10px; border:1px dashed var(--border); text-align:center; color:var(--text-muted); font-size:0.88rem;">
+          <div id="wr-sample-locked" style="padding:20px; background:#ffffff; border-radius:12px; border:1.5px dashed var(--border-strong); text-align:center; color:var(--text-muted); font-size:0.92rem;">
             🔒 Schließe links die 4 Punkte der Selbstprüfung ab (oder klicke auf „Direkt anzeigen“), um die Musterlösung zu vergleichen.
-            <div style="margin-top:8px;"><button class="btn btn-secondary btn-sm" id="wr-peek-sample">👀 Direkt anzeigen (ohne XP)</button></div>
+            <div style="margin-top:12px;"><button type="button" class="btn btn-secondary" id="wr-peek-sample">👀 Direkt anzeigen (ohne XP)</button></div>
           </div>
-          <div id="wr-sample-box" style="display:none; background:#ffffff; padding:12px; border-radius:10px; border:1px solid var(--border); font-size:0.9rem; line-height:1.7;"></div>
+          <div id="wr-sample-box" style="display:none; background:#ffffff; padding:14px; border-radius:12px; border:1px solid var(--border); font-size:0.95rem; line-height:1.75;"></div>
         </div>
       </div>
     </div>
@@ -1381,65 +1549,248 @@
 <!-- ==================== MODAL: TAGES-SPRINT / STOLPERSTEINE ==================== -->
 <div class="modal-backdrop" id="modal-sprint">
   <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h2 id="sprint-title" style="font-size:1.2rem;">⚡ Tages-Sprint</h2>
-      <button class="btn btn-secondary btn-sm" id="btn-close-sprint">✕</button>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 id="sprint-title" style="font-size:1.25rem;">⚡ Tages-Sprint</h2>
+      <button type="button" class="btn btn-secondary btn-icon" id="btn-close-sprint" aria-label="Schließen">✕</button>
     </div>
     <div id="sprint-body">
-      <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">
         <span id="sprint-counter">Frage 1 / 10</span>
         <span id="sprint-live-xp">Gesammelt: 0 XP</span>
       </div>
-      <div class="progress-track" style="margin-bottom:14px;"><div class="progress-fill gold" id="sprint-bar" style="width:10%"></div></div>
-      <div class="prompt-text" id="sprint-prompt" style="font-size:1.08rem;"></div>
+      <div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill gold" id="sprint-bar" style="width:10%"></div></div>
+      <div class="prompt-text" id="sprint-prompt" style="font-size:1.12rem;"></div>
       <div id="sprint-choices" class="choice-grid"></div>
       <div class="feedback" id="sprint-feedback"></div>
-      <div style="margin-top:14px; text-align:right;">
-        <button class="btn btn-diamond" id="sprint-next-btn" style="display:none;">➡️ Weiter</button>
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" class="btn btn-diamond" id="sprint-next-btn" style="display:none;">➡️ Weiter</button>
       </div>
     </div>
-    <div id="sprint-result" style="display:none; text-align:center; padding:14px 0;">
-      <div style="font-size:2.4rem; margin-bottom:6px;">🏆</div>
-      <h3 id="sprint-res-title" style="font-size:1.3rem; margin-bottom:6px;"></h3>
-      <p id="sprint-res-text" style="color:var(--text-muted); margin-bottom:14px;"></p>
-      <button class="btn btn-emerald" id="btn-sprint-done">Zurück zum Dashboard</button>
+    <div id="sprint-result" style="display:none; text-align:center; padding:16px 0;">
+      <div style="font-size:2.6rem; margin-bottom:8px;">🏆</div>
+      <h3 id="sprint-res-title" style="font-size:1.38rem; margin-bottom:8px;"></h3>
+      <p id="sprint-res-text" style="color:var(--text-muted); margin-bottom:16px;"></p>
+      <button type="button" class="btn btn-emerald" id="btn-sprint-done">Zurück zum Dashboard</button>
     </div>
   </div>
 </div>
 
 <!-- ==================== MODAL: TEXTCODE BACKUP ==================== -->
 <div class="modal-backdrop" id="modal-code-backup">
-  <div class="modal-box" style="max-width:520px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="font-size:1.12rem;">📋 Spielstand als Textcode sichern / einfügen</h3>
-      <button class="btn btn-secondary btn-sm" id="btn-close-code-backup">✕</button>
+  <div class="modal-box" style="max-width:540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:1.16rem;">📋 Spielstand als Textcode sichern / einfügen</h3>
+      <button type="button" class="btn btn-secondary btn-icon" id="btn-close-code-backup" aria-label="Schließen">✕</button>
     </div>
-    <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;">
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
       Kopiere diesen Code zum Sichern oder füge einen gespeicherten Code hier ein und klicke auf „Code laden“:
     </p>
-    <textarea id="backup-code-area" rows="5" style="width:100%; font-family:monospace; font-size:0.8rem;"></textarea>
-    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
-      <button class="btn btn-secondary btn-sm" id="btn-copy-backup-code">📋 Code kopieren</button>
-      <button class="btn btn-emerald btn-sm" id="btn-apply-backup-code">✅ Code laden</button>
+    <textarea id="backup-code-area" rows="5" style="width:100%; font-family:monospace; font-size:16px;"></textarea>
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-secondary" id="btn-copy-backup-code">📋 Code kopieren</button>
+      <button type="button" class="btn btn-emerald" id="btn-apply-backup-code">✅ Code laden</button>
     </div>
   </div>
 </div>
 
 <!-- ==================== MODAL: RESET CONFIRM ==================== -->
 <div class="modal-backdrop" id="modal-reset">
-  <div class="modal-box" style="max-width:440px;">
-    <h3 style="font-size:1.12rem; margin-bottom:8px;">🔄 Fortschritt wirklich zurücksetzen?</h3>
-    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:16px;">
+  <div class="modal-box" style="max-width:460px;">
+    <h3 style="font-size:1.16rem; margin-bottom:8px;">🔄 Fortschritt wirklich zurücksetzen?</h3>
+    <p style="font-size:0.94rem; color:var(--text-muted); margin-bottom:18px;">
       Alle XP, Klick-/Tipp-Zähler, gemeisterten Buch-Verben und Stolpersteine werden auf 0 gesetzt.
     </p>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn btn-secondary btn-sm" id="btn-cancel-reset">Abbrechen</button>
-      <button class="btn btn-danger btn-sm" id="btn-confirm-reset">Ja, zurücksetzen</button>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button type="button" class="btn btn-secondary" id="btn-cancel-reset">Abbrechen</button>
+      <button type="button" class="btn btn-danger" id="btn-confirm-reset">Ja, zurücksetzen</button>
     </div>
   </div>
 </div>
 
 <script>
+// ============================================================================
+// 0. DYNAMIC HIGH-RES APP ICON (CANVAS PNG FOR APPLE-TOUCH-ICON & MANIFEST) & FULLSCREEN
+// ============================================================================
+function generateOfflineAppIconsAndManifest() {
+  try {
+    function drawShieldIcon(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Rounded dark slate background
+      const r = size * 0.22;
+      const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+      bgGrad.addColorStop(0, '#0f172a');
+      bgGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle emerald glow
+      const glow = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.05, size * 0.5, size * 0.5, size * 0.45);
+      glow.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+      glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, size, size);
+
+      // Golden Olympus Shield
+      const s = size / 128;
+      ctx.save();
+      ctx.scale(s, s);
+      const goldGrad = ctx.createLinearGradient(0, 14, 0, 116);
+      goldGrad.addColorStop(0, '#fde047');
+      goldGrad.addColorStop(1, '#d97706');
+
+      ctx.beginPath();
+      ctx.moveTo(64, 15);
+      ctx.lineTo(105, 30);
+      ctx.lineTo(105, 62);
+      ctx.bezierCurveTo(105, 90, 86, 108, 64, 116);
+      ctx.bezierCurveTo(42, 108, 23, 90, 23, 62);
+      ctx.lineTo(23, 30);
+      ctx.closePath();
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.lineWidth = 6.5;
+      ctx.strokeStyle = goldGrad;
+      ctx.stroke();
+
+      // Emerald Diamond Crystal inside shield
+      const emGrad = ctx.createLinearGradient(42, 34, 86, 88);
+      emGrad.addColorStop(0, '#34d399');
+      emGrad.addColorStop(1, '#059669');
+      ctx.beginPath();
+      ctx.moveTo(64, 33);
+      ctx.lineTo(87, 56);
+      ctx.lineTo(64, 89);
+      ctx.lineTo(41, 56);
+      ctx.closePath();
+      ctx.fillStyle = emGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.stroke();
+
+      // Inner crystal facet
+      ctx.beginPath();
+      ctx.moveTo(64, 42);
+      ctx.lineTo(76, 56);
+      ctx.lineTo(64, 76);
+      ctx.lineTo(52, 56);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(167, 243, 208, 0.55)';
+      ctx.fill();
+      ctx.restore();
+
+      return c.toDataURL('image/png');
+    }
+
+    const icon180 = drawShieldIcon(180);
+    const icon512 = drawShieldIcon(512);
+
+    const appleLink = document.getElementById('apple-touch-icon-link');
+    if (appleLink) appleLink.href = icon180;
+
+    const manifestObj = {
+      name: 'LZK-Quest: Overworld & Olympus (Englisch Klasse 6)',
+      short_name: 'LZK-Quest',
+      start_url: '.',
+      display: 'standalone',
+      orientation: 'any',
+      background_color: '#0f172a',
+      theme_color: '#0f172a',
+      icons: [
+        { src: icon180, sizes: '180x180', type: 'image/png' },
+        { src: icon512, sizes: '512x512', type: 'image/png' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestLink = document.getElementById('app-manifest-link');
+    if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+  } catch (e) {}
+}
+
+// Fullscreen API with Safari/iPadOS fallback & Home-Screen hint
+function setupFullscreenControls() {
+  const btn = document.getElementById('btn-fullscreen');
+  const iconEl = document.getElementById('fs-icon');
+  const labelEl = document.getElementById('fs-label');
+  const hintBox = document.getElementById('fs-hint-box');
+
+  function isFullscreenActive() {
+    return Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    );
+  }
+
+  function updateFsButton() {
+    const active = isFullscreenActive();
+    btn.classList.toggle('is-fs', active);
+    iconEl.textContent = active ? '🗗' : '⛶';
+    labelEl.textContent = active ? 'Vollbild beenden' : 'Vollbild';
+  }
+
+  ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(ev => {
+    document.addEventListener(ev, updateFsButton);
+  });
+
+  btn.addEventListener('click', () => {
+    const docEl = document.documentElement;
+    if (isFullscreenActive()) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (exitFn) exitFn.call(document);
+      return;
+    }
+
+    const reqFn = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+    if (reqFn) {
+      try {
+        const res = reqFn.call(docEl);
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            showTabletHomeScreenHint();
+          });
+        }
+      } catch (e) {
+        showTabletHomeScreenHint();
+      }
+    } else {
+      showTabletHomeScreenHint();
+    }
+  });
+
+  function showTabletHomeScreenHint() {
+    if (!hintBox) return;
+    hintBox.className = 'feedback show info';
+    hintBox.innerHTML = '📱 <strong>Tablet-Tipp (iPad / Safari):</strong> Tippe oben in Safari auf das <strong>Teilen-Symbol (□↑)</strong> und wähle <strong>„Zum Home-Bildschirm“</strong> – dann startet <em>LZK-Quest</em> mit eigenem goldenen Schild-Icon komplett ohne Browser-Leisten im Vollbild!';
+  }
+}
+
+// Tablet Keyboard Ergonomics: keep focused input/textarea smoothly centered above on-screen keyboard
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && el.type !== 'checkbox' && el.type !== 'radio' && el.type !== 'file') {
+    setTimeout(() => {
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+    }, 260);
+  }
+});
+
 // ============================================================================
 // 1. PERSISTENCE, RANKS, LEVENSHTEIN TYPO CHECK & OFFLINE VOICE CHECK
 // ============================================================================
@@ -1667,7 +2018,7 @@ function switchTab(tabId) {
 document.querySelectorAll('#main-nav .nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
 // ============================================================================
-// 2. EXAKTE SCHULBUCH-VERBENLISTE S. 285–292 (ALLE 57 VERBEN!)
+// 2. EXAKTE SCHULBUCH-VERBENLISTE S. 285–292 (ALLE 67 VERBFORMEN!)
 // ============================================================================
 const BOOK_VERBS_285_292 = [
   // Seite 285
@@ -1855,7 +2206,7 @@ function renderDashboard() {
     { id: 'verbs', icon: '⚡', title: 'Verben & Vokabeln S. 285–292', desc: 'Alle 67 Buch-Verben + 42 Unit-1 Vokabeln', targetType: 30 },
     { id: 'past', icon: '⏱️', title: 'Simple Past (+/–/?)', desc: '52 Sätze (Brighton & Quest) + 2 Stories', targetType: 20 },
     { id: 'someany', icon: '🧩', title: 'some, any & Compounds', desc: '44 Sätze (S. 286/289/291) + 2 Dialoge', targetType: 20 },
-    { id: 'directions', icon: '🗺️', title: 'Stadtplan-Navi (S. 291–292)', desc: 'Eno\'s Café, Baker St, Station, Cathedral...', targetType: 12 },
+    { id: 'directions', icon: '🗺️', title: 'Stadtplan-Navi (S. 291–292)', desc: "Eno's Café, Baker St, Station, Cathedral...", targetType: 12 },
     { id: 'reading', icon: '📖', title: 'Reading Comprehension', desc: '3 Texte mit Zeilennummern & Satzmarker', targetType: 10 },
     { id: 'writing', icon: '✍️', title: 'Writing Coach', desc: '4 LZK-Themen + 2-Stufen Selbstprüfung', targetType: 4 }
   ];
@@ -1868,22 +2219,22 @@ function renderDashboard() {
     const mistCount = state.mistakes.filter(x => x.module === m.id).length;
 
     return `
-      <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+      <div class="card" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
         <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:1.5rem;">${m.icon}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:1.6rem;">${m.icon}</span>
             ${mistCount > 0 ? `<span class="badge badge-rose">🧱 ${mistCount} Fehler</span>` : `<span class="badge badge-emerald">LZK-Fit: ${mastery}%</span>`}
           </div>
-          <div style="font-weight:800; font-size:1.02rem;">${m.title}</div>
-          <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:8px;">${m.desc}</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.77rem; font-weight:700;">
+          <div style="font-weight:800; font-size:1.05rem;">${m.title}</div>
+          <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">${m.desc}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.79rem; font-weight:700;">
             <span class="badge badge-diamond">🎮 Klick: ${st.clickHits} (+${st.clickHits * 2} XP)</span>
             <span class="badge badge-gold">⌨️ Tipp: ${st.typeHits} (+${st.typeHits * 10} XP)</span>
           </div>
         </div>
         <div>
-          <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${mastery}%"></div></div>
-          <button class="btn btn-diamond btn-sm" style="width:100%;" onclick="switchTab('${m.id}')">Bereich öffnen →</button>
+          <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${mastery}%"></div></div>
+          <button type="button" class="btn btn-diamond" style="width:100%;" onclick="switchTab('${m.id}')">Bereich öffnen →</button>
         </div>
       </div>
     `;
@@ -2036,7 +2387,7 @@ function renderVerbQuestion() {
   if (verbsInputMode === 'click') {
     chDiv.style.display = 'grid';
     tRow.style.display = 'none';
-    chDiv.innerHTML = getVerbChoices(v, dirMode).map(o => `<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    chDiv.innerHTML = getVerbChoices(v, dirMode).map(o => `<button type="button" class="choice-btn" data-val="${o}">${o}</button>`).join('');
     chDiv.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => checkVerbClick(b.dataset.val, b)));
   } else {
     chDiv.style.display = 'none';
@@ -2167,7 +2518,7 @@ function renderUVQuestion() {
   if (verbsInputMode === 'click') {
     ch.style.display = 'grid';
     tr.style.display = 'none';
-    ch.innerHTML = shuffle(item.opts).map(o => `<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    ch.innerHTML = shuffle(item.opts).map(o => `<button type="button" class="choice-btn" data-val="${o}">${o}</button>`).join('');
     ch.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => checkUVAnswer(b.dataset.val, b)));
   } else {
     ch.style.display = 'none';
@@ -2311,7 +2662,7 @@ function nextBlitzCard() {
   if (verbsInputMode === 'click') {
     ch.style.display = 'grid';
     tr.style.display = 'none';
-    ch.innerHTML = getVerbChoices(blitzVerb, 'inf2past').map(o => `<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    ch.innerHTML = getVerbChoices(blitzVerb, 'inf2past').map(o => `<button type="button" class="choice-btn" data-val="${o}">${o}</button>`).join('');
     ch.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => handleBlitzInput(b.dataset.val)));
   } else {
     ch.style.display = 'none';
@@ -2384,7 +2735,7 @@ function renderVerbManager() {
         <td>${v.past}</td>
         <td>${v.de}</td>
         <td>${mastered ? '<span class="badge badge-emerald">✅ Gemeistert</span>' : '<span class="badge badge-gold">Offen</span>'}</td>
-        <td><button class="btn btn-secondary btn-icon speech-btn" onclick="speakEn('${cleanInf}, ${v.past}')">🔊</button></td>
+        <td><button type="button" class="btn btn-secondary btn-icon speech-btn" onclick="speakEn('${cleanInf}, ${v.past}')">🔊</button></td>
       </tr>
     `;
   }).join('');
@@ -2422,7 +2773,6 @@ document.getElementById('vm-add-one').addEventListener('click', () => {
 // 6. SIMPLE PAST MODULE (52 SENTENCES: BRIGHTON/BOOK + QUEST & 2 STORIES)
 // ============================================================================
 const PAST_SENTENCES = [
-  // Positive (+) – Book S. 285–292 + Minecraft/Mythology (18)
   { id:'sp1',  cat:'pos', label:'Positive (+)', prompt:'We ___ (get) into the car and drove off to Brighton. (S. 287)', ans:'got', opts:['got','getted','gotten','get'], traps:['getted'], rule:'"get into" → Simple Past: got into (S. 286/287).' },
   { id:'sp2',  cat:'pos', label:'Positive (+)', prompt:'We ___ (leave) at 7 a.m. and reached Paris at 11. (S. 289)', ans:'left', opts:['left','leaved','leaft','did leave'], traps:['leaved'], rule:'"leave" ist unregelmäßig: leave → left (S. 289).' },
   { id:'sp3',  cat:'pos', label:'Positive (+)', prompt:'Leo ___ (fall) off his bike and broke his arm. (S. 289)', ans:'fell', opts:['fell','falled','fallen','felt'], traps:['falled'], rule:'"fall" ist unregelmäßig: fall → fell (S. 289).' },
@@ -2442,7 +2792,6 @@ const PAST_SENTENCES = [
   { id:'sp17', cat:'pos', label:'Positive (+)', prompt:'Pegasus ___ (fly) high above the blue island.', ans:'flew', opts:['flew','flied','flyed','flown'], traps:['flied','flyed'], rule:'"fly" → flew (S. 289).' },
   { id:'sp18', cat:'pos', label:'Positive (+)', prompt:'Our class ___ (win) the football match!', ans:'won', opts:['won','winned','win','wan'], traps:['winned'], rule:'"win" → won (S. 289).' },
 
-  // Negative (–) (12)
   { id:'sp19', cat:'neg', label:'Negative (–)', prompt:'I ___ (not / see) them in the crowd. (S. 288)', ans:"didn't see", accept:["didn't see","did not see"], opts:["didn't see","didn't saw","wasn't see","not saw"], traps:["didn't saw"], rule:'Verneinung: didn\'t + Infinitiv ("see", NICHT "saw"!).' },
   { id:'sp20', cat:'neg', label:'Negative (–)', prompt:'I looked left and right, but I ___ (not / see) my friends. (S. 291)', ans:"didn't see", accept:["didn't see","did not see"], opts:["didn't see","didn't saw","weren't see","not seen"], traps:["didn't saw"], rule:'Nach "didn\'t" steht immer der Infinitiv "see".' },
   { id:'sp21', cat:'neg', label:'Negative (–)', prompt:'We ___ (not / stay) at a hotel; we stayed at a campsite.', ans:"didn't stay", accept:["didn't stay","did not stay"], opts:["didn't stay","didn't stayed","weren't stay","not stayed"], traps:["didn't stayed"], rule:'Nach "didn\'t" fällt das -ed weg → "didn\'t stay".' },
@@ -2456,7 +2805,6 @@ const PAST_SENTENCES = [
   { id:'sp29', cat:'neg', label:'Negative (–)', prompt:'Mia ___ (not / take) her umbrella to school.', ans:"didn't take", accept:["didn't take","did not take"], opts:["didn't take","didn't took","wasn't take","not took"], traps:["didn't took"], rule:'Nach "didn\'t" steht der Infinitiv "take".' },
   { id:'sp30', cat:'neg', label:'Negative (–)', prompt:'We ___ (not / have) enough time to visit the cathedral.', ans:"didn't have", accept:["didn't have","did not have"], opts:["didn't have","didn't had","weren't have","haven't"], traps:["didn't had"], rule:'Nach "didn\'t" steht die Grundform "have".' },
 
-  // Questions & Wh-Questions (?) (14)
   { id:'sp31', cat:'ques', label:'Questions (?)', prompt:'Why ___ (did / you / not reply) to my email? (S. 289)', ans:"didn't you reply", accept:["didn't you reply","did you not reply"], opts:["didn't you reply","didn't you replied","weren't you reply","why you didn't reply"], traps:["didn't you replied"], rule:'Wh-Frage verneint: Why + didn\'t + Subjekt + Infinitiv (reply)!' },
   { id:'sp32', cat:'ques', label:'Questions (?)', prompt:'Where ___ (did / you / stay) during your holidays in England?', ans:'did you stay', opts:['did you stay','did you stayed','were you stay','stayed you'], traps:['did you stayed'], rule:'Wh-Frage: Where + did + Subjekt + Infinitiv (stay)!' },
   { id:'sp33', cat:'ques', label:'Questions (?)', prompt:'What ___ (did / he / buy) at the music shop on Baker Street?', ans:'did he buy', opts:['did he buy','did he bought','was he buy','bought he'], traps:['did he bought'], rule:'Wh-Frage: What + did + Subjekt + Infinitiv (buy)!' },
@@ -2472,7 +2820,6 @@ const PAST_SENTENCES = [
   { id:'sp43', cat:'ques', label:'Questions (?)', prompt:'___ (Did / they / win) the chariot race in Athens?', ans:'Did they win', opts:['Did they win','Did they won','Were they win','Won they'], traps:['Did they won'], rule:'Nach "Did" steht der Infinitiv "win".' },
   { id:'sp44', cat:'ques', label:'Questions (?)', prompt:'What ___ (did / you / see) at the museum?', ans:'did you see', opts:['did you see','did you saw','were you see','saw you'], traps:['did you saw'], rule:'Nach "did" steht der Infinitiv "see".' },
 
-  // was / were (S. 285) (8)
   { id:'sp45', cat:'be', label:'was / were', prompt:'Where ___ (be) you last weekend? (S. 286)', ans:'were', opts:['were','was','did','are'], traps:['was','did'], rule:'Bei "you" heißt "be" im Simple Past immer "were" (ohne did!).' },
   { id:'sp46', cat:'be', label:'was / were', prompt:'Two nice boys ___ (be) on the train. (S. 286)', ans:'were', opts:['were','was','did','are'], rule:'Mehrzahl ("Two nice boys") → "were".' },
   { id:'sp47', cat:'be', label:'was / were', prompt:'It ___ (be) such a good film! (S. 285)', ans:'was', opts:['was','were','did','is'], rule:'Einzahl ("It") → "was".' },
@@ -2554,7 +2901,7 @@ function renderPastSentence() {
   if (pastMode === 'click') {
     ch.style.display = 'grid';
     tr.style.display = 'none';
-    ch.innerHTML = shuffle(item.opts).map(o => `<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    ch.innerHTML = shuffle(item.opts).map(o => `<button type="button" class="choice-btn" data-val="${o}">${o}</button>`).join('');
     ch.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => checkPastSentence(b.dataset.val, b)));
   } else {
     ch.style.display = 'none';
@@ -2670,7 +3017,7 @@ function renderCloze({ parts, blanks, values, activeIdx, useType, textEl, chipsE
       });
     });
     const b = blanks[activeIdx] || blanks[0];
-    chipsEl.innerHTML = `<span style="font-size:0.82rem; font-weight:800; color:var(--diamond-dark);">Lücke ${activeIdx + 1}:</span>` +
+    chipsEl.innerHTML = `<span style="font-size:0.86rem; font-weight:800; color:var(--diamond-dark);">Lücke ${activeIdx + 1}:</span>` +
       b.opts.map(opt => `<button type="button" class="word-chip">${opt}</button>`).join('');
     chipsEl.querySelectorAll('.word-chip').forEach(btn => {
       btn.addEventListener('click', () => onPickChip(activeIdx, btn.textContent));
@@ -2794,7 +3141,6 @@ document.querySelectorAll('#past-filter-pills .pill').forEach(p => {
 // 7. SOME, ANY & COMPOUNDS (44 SENTENCES + 2 DIALOGS, EXAKT NACH S. 286–292)
 // ============================================================================
 const SA_SENTENCES = [
-  // Direkt aus dem Buch (S. 286, 289, 291, 292) + Singular-Checks
   { id:'sa1',  hint:'Buch S. 291 · Ort (+)', prompt:'My keys! Where are they? They must be ___! (S. 291)', ans:'somewhere', opts:['somewhere','anywhere','nowhere','something'], rule:'Aussagesatz (+) für einen Ort: "somewhere" (Buch S. 291).' },
   { id:'sa2',  hint:'Buch S. 291 · Ort (–)', prompt:"I can't find my keys ___! (S. 291)", ans:'anywhere', opts:['anywhere','somewhere','nowhere','anything'], traps:['nowhere'], rule:'Verneinung (–) mit "can\'t": "not ... anywhere" (Buch S. 291).' },
   { id:'sa3',  hint:'Buch S. 289 · Frage (?)', prompt:'Do you know ___ in Brighton? (S. 289)', ans:'anybody', accept:['anybody','anyone'], opts:['anybody','nobody','somebody','anything'], rule:'Normale Frage (?) für eine Person: "anybody / anyone" (Buch S. 289).' },
@@ -2806,7 +3152,6 @@ const SA_SENTENCES = [
   { id:'sa9',  hint:'Singular-Falle!', prompt:'Nobody ___ (know) the way to the hidden ruin.', ans:'knew', opts:['knew','knowed','were know','didn\'t knew'], traps:['knowed'], rule:'Simple Past von "know" ist "knew", und "Nobody" braucht kein "didn\'t"!' },
   { id:'sa10', hint:'Buch S. 292 · Aussagesatz (+)', prompt:"I'm a bit sad and need ___ company. (S. 292)", ans:'some', opts:['some','any','something','anything'], rule:'Im Aussagesatz (+) steht "some" (Buch S. 292).' },
 
-  // Weitere 34 gezielte Sätze
   { id:'sa11', hint:'Aussagesatz (+)', prompt:'I found ___ emeralds in the temple chest.', ans:'some', opts:['some','any','anything','anyone'], rule:'In normalen Aussagesätzen (+) steht "some".' },
   { id:'sa12', hint:'Verneinung (–)', prompt:"We didn't see ___ Creepers near our campsite.", ans:'any', opts:['any','some','no','something'], rule:'In verneinten Sätzen (–) steht "any".' },
   { id:'sa13', hint:'Höfliches Angebot!', prompt:'Would you like ___ apple juice, Mia?', ans:'some', opts:['some','any','anything','anywhere'], rule:'Ausnahme! Bei höflichen Angeboten ("Would you like...?") steht "some".' },
@@ -2901,7 +3246,7 @@ function renderSASentence() {
   if (saMode === 'click') {
     ch.style.display = 'grid';
     tr.style.display = 'none';
-    ch.innerHTML = shuffle(item.opts).map(o => `<button class="choice-btn" data-val="${o}">${o}</button>`).join('');
+    ch.innerHTML = shuffle(item.opts).map(o => `<button type="button" class="choice-btn" data-val="${o}">${o}</button>`).join('');
     ch.querySelectorAll('.choice-btn').forEach(b => b.addEventListener('click', () => checkSASentence(b.dataset.val, b)));
   } else {
     ch.style.display = 'none';
@@ -3062,7 +3407,6 @@ const VEC = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 const DEG = { N: -90, E: 0, S: 90, W: 180 };
 const DIR_ARROW_DE = { N: '↑ N', E: '→ O', S: '↓ S', W: '← W' };
 
-// All 12 buildings matching the book pages 287–292!
 const BUILDINGS = [
   { id:'station',      name:'Station',      icon:'🚆', x:78,  y:20,  w:124, h:64, color:'#dbeafe', anchor:[0,0] },
   { id:'library',      name:'Library',      icon:'📚', x:290, y:20,  w:124, h:64, color:'#e0e7ff', anchor:[1,0] },
@@ -3159,7 +3503,7 @@ function loadDirModeA() {
   nav = { c: m.start[0], r: m.start[1], dir: m.dir, hist: [], log: [] };
   document.getElementById('dma-badge').textContent = `Mission ${dmaIdx + 1} / ${DMA_MISSIONS.length}`;
   document.getElementById('dma-instruction').textContent = m.text;
-  document.getElementById('dma-log').textContent = 'Klicke auf einen Richtungs-Button...';
+  document.getElementById('dma-log').textContent = 'Tippe auf einen Richtungs-Button...';
   document.getElementById('dma-side-prompt').style.display = 'none';
   const tEl = document.querySelector(`.bldg-group[data-bid="${m.target}"]`);
   if (tEl) tEl.classList.add('hl-target');
@@ -3205,7 +3549,7 @@ document.getElementById('btn-nav-undo').addEventListener('click', () => {
   const prev = nav.hist.pop();
   nav.c = prev.c; nav.r = prev.r; nav.dir = prev.dir;
   nav.log = nav.log.slice(0, prev.logLen);
-  document.getElementById('dma-log').textContent = nav.log.length ? nav.log.join(' ') : 'Klicke auf einen Richtungs-Button...';
+  document.getElementById('dma-log').textContent = nav.log.length ? nav.log.join(' ') : 'Tippe auf einen Richtungs-Button...';
   document.getElementById('dma-side-prompt').style.display = 'none';
   drawPlayer(nav.c, nav.r, nav.dir);
 });
@@ -3596,7 +3940,7 @@ function loadReading(idx) {
   rcSumActive = 0;
 
   const box = document.getElementById('rc-text-box');
-  box.innerHTML = `<h2 style="font-size:1.15rem; margin-bottom:10px;">${t.title}</h2>` +
+  box.innerHTML = `<h2 style="font-size:1.18rem; margin-bottom:10px;">${t.title}</h2>` +
     t.lines.map((line, i) => `
       <div class="rc-line">
         <span class="rc-line-num">${i + 1}</span>
@@ -3614,32 +3958,32 @@ function loadReading(idx) {
 
   const lineOpts = `<option value="0">Zeile wählen...</option>` + t.lines.map((_, idxL) => `<option value="${idxL + 1}">Zeile ${idxL + 1}</option>`).join('');
   document.getElementById('rc-part1').innerHTML = t.part1.map((item, i) => `
-    <div style="padding:10px; background:#ffffff; border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
-      <div style="font-weight:700; margin-bottom:6px;">${i + 1}. ${item.stmt}</div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+    <div style="padding:12px; background:#ffffff; border:1px solid var(--border); border-radius:12px; margin-bottom:10px;">
+      <div style="font-weight:700; margin-bottom:8px;">${i + 1}. ${item.stmt}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
         ${['True', 'False', 'Not in the text'].map(opt => `
-          <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.86rem; cursor:pointer; background:var(--surface-2); padding:5px 10px; border-radius:8px;">
+          <label style="display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:0.9rem; cursor:pointer; background:var(--surface-2); padding:8px 13px; border-radius:10px; border:1px solid var(--border);">
             <input type="radio" name="rcp1_${i}" value="${opt}" /> ${opt}
           </label>
         `).join('')}
-        <select id="rcp1_line_${i}" style="padding:5px 9px; font-size:0.84rem; font-weight:700;">${lineOpts}</select>
+        <select id="rcp1_line_${i}" style="font-weight:700;">${lineOpts}</select>
       </div>
-      <div id="rcp1_fb_${i}" style="font-size:0.83rem; margin-top:6px; display:none;"></div>
+      <div id="rcp1_fb_${i}" style="font-size:0.86rem; margin-top:8px; display:none;"></div>
     </div>
   `).join('');
   document.getElementById('rc-fb-p1').className = 'feedback';
 
   document.getElementById('rc-part2').innerHTML = t.part2.map((q, i) => `
-    <div style="padding:10px; background:#ffffff; border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
-      <div style="font-weight:700; margin-bottom:6px;">${q.q}</div>
-      <div style="display:flex; flex-direction:column; gap:5px;">
+    <div style="padding:12px; background:#ffffff; border:1px solid var(--border); border-radius:12px; margin-bottom:10px;">
+      <div style="font-weight:700; margin-bottom:8px;">${q.q}</div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
         ${q.opts.map((o, oi) => `
-          <label style="display:flex; align-items:center; gap:7px; font-size:0.88rem; cursor:pointer;">
-            <input type="radio" name="rcp2_${i}" value="${oi}" /> ${o}
+          <label style="display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 10px; border-radius:8px; background:var(--surface-2); font-size:0.92rem; cursor:pointer;">
+            <input type="radio" name="rcp2_${i}" value="${oi}" /> <span>${o}</span>
           </label>
         `).join('')}
       </div>
-      <div id="rcp2_fb_${i}" style="font-size:0.83rem; margin-top:5px; display:none;"></div>
+      <div id="rcp2_fb_${i}" style="font-size:0.86rem; margin-top:6px; display:none;"></div>
     </div>
   `).join('');
   document.getElementById('rc-fb-p2').className = 'feedback';
@@ -3797,7 +4141,7 @@ function loadWriting(idx) {
 }
 
 const wrStartersBox = document.getElementById('wr-starters');
-wrStartersBox.innerHTML = WR_CHIPS.map(s => `<button type="button" class="word-chip" style="padding:5px 11px; font-size:0.83rem;">${s}</button>`).join('');
+wrStartersBox.innerHTML = WR_CHIPS.map(s => `<button type="button" class="word-chip">${s}</button>`).join('');
 wrStartersBox.querySelectorAll('.word-chip').forEach(b => {
   b.addEventListener('click', () => {
     const ta = document.getElementById('wr-textarea');
@@ -3860,7 +4204,7 @@ document.getElementById('wr-scan-btn').addEventListener('click', () => {
   fb.innerHTML = `
     <strong>🔍 Ergebnis Stufe 1 (Technik- &amp; Fallen-Scanner):</strong>
     <ul style="margin-left:18px; margin-top:6px; margin-bottom:8px;">${notes.map(n => `<li>${n}</li>`).join('')}</ul>
-    <div style="font-size:0.83rem; background:#ffffff; padding:8px 10px; border-radius:8px; border:1px solid #bae6fd;">
+    <div style="font-size:0.86rem; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #bae6fd;">
       ℹ️ <strong>Wichtiger Hinweis:</strong> Ein lokaler Scanner erkennt nur typische Signal-Fallen, aber nicht alle Verbzeiten im freien Satzbau. Gehe jetzt links zu <strong>Stufe 2 (Selbstprüfung)</strong> und vergleiche deinen Text danach mit der Musterlösung!
     </div>
   `;
@@ -3920,7 +4264,6 @@ function buildSprint(mistakesOnly = false) {
   if (mistakesOnly) return shuffle(state.mistakes).slice(0, 10);
 
   const q = [];
-  // Prioritize up to 4 mistakes first (Spaced Repetition)
   shuffle(state.mistakes).slice(0, 4).forEach(m => q.push(m));
   const vPool = shuffle(getActiveVerbs()).slice(0, 3).map(v => ({
     id: v.id, module: 'verbs',
@@ -3962,7 +4305,7 @@ function renderSprintItem() {
   document.getElementById('sprint-next-btn').style.display = 'none';
 
   const ch = document.getElementById('sprint-choices');
-  ch.innerHTML = item.choices.map(c => `<button class="choice-btn" data-val="${c}">${c}</button>`).join('');
+  ch.innerHTML = item.choices.map(c => `<button type="button" class="choice-btn" data-val="${c}">${c}</button>`).join('');
   ch.querySelectorAll('.choice-btn').forEach(b => {
     b.addEventListener('click', () => {
       const ok = norm(b.dataset.val) === norm(item.answer);
@@ -4015,6 +4358,8 @@ document.getElementById('btn-sprint-done').addEventListener('click', () => docum
 // ============================================================================
 // 12. INITIALIZATION
 // ============================================================================
+generateOfflineAppIconsAndManifest();
+setupFullscreenControls();
 renderBuildings();
 loadDirModeA();
 initVerbQueue();
